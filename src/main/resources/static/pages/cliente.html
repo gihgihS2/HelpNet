@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpNet - Cliente</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="layout">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="bi bi-wifi"></i></div>
+            <span>HelpNet</span>
+        </div>
+
+        <div class="sidebar-section">Menu</div>
+
+        <ul class="sidebar-nav">
+            <li class="active">
+                <a href="#" onclick="return mostrarSecao('inicio', this)">
+                    <i class="bi bi-house"></i> Início
+                </a>
+            </li>
+            <li>
+                <a href="#" onclick="return mostrarSecao('meusdados', this)">
+                    <i class="bi bi-person"></i> Meus Dados
+                </a>
+            </li>
+            <li>
+                <a href="#" onclick="return mostrarSecao('diagnostico', this)">
+                    <i class="bi bi-chat-dots"></i> Diagnóstico
+                </a>
+            </li>
+            <li>
+                <a href="#" onclick="return mostrarSecao('historico', this)">
+                    <i class="bi bi-clock-history"></i> Histórico
+                </a>
+            </li>
+            <li>
+                <a href="#" onclick="return mostrarSecao('graficos', this)">
+                    <i class="bi bi-bar-chart"></i> Gráficos
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info" onclick="sair()">
+                <div class="avatar" id="avatarSidebar">?</div>
+                <div class="user-details">
+                    <div class="user-name" id="nomeSidebar">Carregando...</div>
+                    <div class="user-role">Cliente</div>
+                </div>
+                <i class="bi bi-box-arrow-right" style="color:rgba(255,255,255,0.3);font-size:14px"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <div class="main">
+
+        <!-- Topbar -->
+        <div class="topbar">
+            <span class="topbar-title" id="topbarTitle">Início</span>
+            <div class="topbar-actions">
+                <button class="btn-top" onclick="alert('Backup em desenvolvimento')">
+                    <i class="bi bi-download"></i> Backup
+                </button>
+                <button class="btn-top" onclick="alert('Restaurar em desenvolvimento')">
+                    <i class="bi bi-upload"></i> Restaurar
+                </button>
+                <button class="btn-top" onclick="mostrarSecao('ajuda', null)">
+                    <i class="bi bi-question-circle"></i> Ajuda
+                </button>
+                <button class="btn-top danger" onclick="sair()">
+                    <i class="bi bi-box-arrow-right"></i> Sair
+                </button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <div id="mensagem"></div>
+
+            <!-- ══ INÍCIO ══ -->
+            <div id="secaoInicio">
+                <div class="page-header">
+                    <h1>Bem-vindo, <span id="nomeUsuario">...</span> 👋</h1>
+                    <p>Gerencie sua conexão e acompanhe seus atendimentos</p>
+                </div>
+
+                <div class="metrics-row">
+                    <a href="#" class="metric-card c-blue" onclick="return mostrarSecao('diagnostico', null)">
+                        <div class="card-accent"></div>
+                        <div class="metric-icon"><i class="bi bi-chat-dots"></i></div>
+                        <div class="metric-body">
+                            <div class="metric-label">Suporte IA</div>
+                            <div class="metric-value" style="font-size:15px">Diagnóstico</div>
+                            <div class="metric-sub">Iniciar atendimento</div>
+                        </div>
+                    </a>
+                    <a href="#" class="metric-card c-purple" onclick="return mostrarSecao('historico', null)">
+                        <div class="card-accent"></div>
+                        <div class="metric-icon"><i class="bi bi-clock-history"></i></div>
+                        <div class="metric-body">
+                            <div class="metric-label">Registros</div>
+                            <div class="metric-value" id="totalDiagnosticos">—</div>
+                            <div class="metric-sub">diagnósticos</div>
+                        </div>
+                    </a>
+                    <a href="#" class="metric-card c-green" onclick="return mostrarSecao('graficos', null)">
+                        <div class="card-accent"></div>
+                        <div class="metric-icon"><i class="bi bi-bar-chart"></i></div>
+                        <div class="metric-body">
+                            <div class="metric-label">Análise</div>
+                            <div class="metric-value" style="font-size:15px">Gráficos</div>
+                            <div class="metric-sub">Ver estatísticas</div>
+                        </div>
+                    </a>
+                    <a href="#" class="metric-card c-orange" onclick="return mostrarSecao('meusdados', null)">
+                        <div class="card-accent"></div>
+                        <div class="metric-icon"><i class="bi bi-router"></i></div>
+                        <div class="metric-body">
+                            <div class="metric-label">Equipamentos</div>
+                            <div class="metric-value" id="totalEquipamentos">—</div>
+                            <div class="metric-sub">cadastrados</div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="alert-banner" id="bannerFrequente" style="display:none">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <div>
+                        <div class="alert-title" id="bannerTitulo">Problema mais frequente</div>
+                        <div class="alert-desc" id="bannerDesc"></div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h2>Últimos diagnósticos</h2>
+                    <a href="#" class="btn-link-sm" onclick="return mostrarSecao('historico', null)">
+                        Ver todos <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="diag-list" id="listaDiagnosticos">
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>Nenhum diagnóstico registrado ainda.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ MEUS DADOS ══ -->
+            <div id="secaoMeusdados" style="display:none">
+                <div class="page-header">
+                    <h1>Meus Dados</h1>
+                    <p>Suas informações de cadastro e equipamentos vinculados</p>
+                </div>
+
+                <div class="card-simple" style="max-width:560px">
+                    <div style="display:flex;align-items:center;gap:14px;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--color-border)">
+                        <div class="avatar" style="width:52px;height:52px;font-size:18px" id="avatarDados">?</div>
+                        <div>
+                            <div style="font-size:16px;font-weight:600" id="dadosNome">—</div>
+                            <div style="font-size:12px;color:var(--color-muted)" id="dadosEmail">—</div>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">
+                        <div>
+                            <div style="color:var(--color-muted);margin-bottom:2px">Telefone</div>
+                            <div id="dadosTelefone" style="font-weight:500">—</div>
+                        </div>
+                        <div>
+                            <div style="color:var(--color-muted);margin-bottom:2px">CPF</div>
+                            <div id="dadosCpf" style="font-weight:500">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top:1.75rem">
+                    <div class="section-header">
+                        <h2>Meus Equipamentos</h2>
+                    </div>
+                    <div class="diag-list" id="listaEquipamentos">
+                        <div class="empty-state">
+                            <i class="bi bi-router"></i>
+                            <p>Nenhum equipamento vinculado. Solicite ao atendente.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ DIAGNÓSTICO ══ -->
+            <div id="secaoDiagnostico" style="display:none">
+                <div class="page-header">
+                    <h1>Diagnóstico</h1>
+                    <p>Identifique problemas de conexão com apoio de inteligência artificial</p>
+                </div>
+                <div class="card-simple" style="max-width:500px;text-align:center">
+                    <i class="bi bi-robot" style="font-size:40px;color:var(--color-accent)"></i>
+                    <h3 style="margin-top:1rem;font-size:17px;font-weight:500">Assistente de diagnóstico</h3>
+                    <p style="font-size:13px;color:var(--color-muted);margin:0.5rem 0 1.5rem">
+                        Nosso sistema vai guiá-lo por perguntas para identificar o problema da sua conexão.
+                    </p>
+                    <a href="https://wa.me/5500000000000" target="_blank"
+                       style="display:inline-flex;align-items:center;gap:8px;background:#25D366;color:white;border-radius:8px;padding:10px 20px;font-size:13.5px;font-weight:500;text-decoration:none">
+                        <i class="bi bi-whatsapp"></i> Iniciar via WhatsApp
+                    </a>
+                    <div style="margin-top:1rem;font-size:12px;color:var(--color-muted)">
+                        Em breve: diagnóstico direto na plataforma com IA
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ HISTÓRICO ══ -->
+            <div id="secaoHistorico" style="display:none">
+                <div class="page-header">
+                    <h1>Histórico de Diagnósticos</h1>
+                    <p>Todos os seus atendimentos registrados</p>
+                </div>
+                <div class="diag-list" id="listaHistorico">
+                    <div class="empty-state">
+                        <i class="bi bi-inbox"></i>
+                        <p>Nenhum diagnóstico registrado ainda.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ GRÁFICOS ══ -->
+            <div id="secaoGraficos" style="display:none">
+                <div class="page-header">
+                    <h1>Gráficos e Análises</h1>
+                    <p>Visualize a frequência e padrões dos seus problemas</p>
+                </div>
+                <div class="card-simple" style="text-align:center">
+                    <i class="bi bi-bar-chart-line" style="font-size:40px;color:#0E9E6E"></i>
+                    <h3 style="margin-top:1rem;font-size:17px;font-weight:500">Em breve</h3>
+                    <p style="font-size:13px;color:var(--color-muted);margin-top:0.5rem">
+                        Os gráficos de análise estarão disponíveis em breve.
+                    </p>
+                </div>
+            </div>
+
+            <!-- ══ AJUDA ══ -->
+            <div id="secaoAjuda" style="display:none">
+                <div class="page-header">
+                    <h1>Ajuda — Perguntas Frequentes</h1>
+                    <p>Tire suas dúvidas sobre o sistema</p>
+                </div>
+                <div style="max-width:600px;display:flex;flex-direction:column;gap:10px">
+                    <div class="faq-item">
+                        <div class="faq-title">Como iniciar um diagnóstico?</div>
+                        <div class="faq-desc">Acesse <strong>Diagnóstico</strong> no menu e clique em "Iniciar via WhatsApp". Nosso chatbot vai guiá-lo passo a passo.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-title">Como cadastrar meus equipamentos?</div>
+                        <div class="faq-desc">Os equipamentos são cadastrados pelo atendente. Você pode visualizá-los em <strong>Meus Dados</strong>.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-title">O que é uma Ordem de Serviço?</div>
+                        <div class="faq-desc">Quando seu problema não é resolvido remotamente, o atendente gera uma OS para enviar um técnico até você.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-title">Como fazer backup dos meus dados?</div>
+                        <div class="faq-desc">Clique em <strong>Backup</strong> na barra superior. Esta funcionalidade estará disponível em breve.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /content -->
+    </div><!-- /main -->
+</div><!-- /layout -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/api.js"></script>
+<script>
+
+    // --- Guarda de sessão e perfil ---
+    const usuario = JSON.parse(localStorage.getItem('usuario') || 'null');
+    if (!usuario || !usuario.token) window.location.href = 'login.html';
+    if (usuario.perfil === 'admin' || usuario.perfil === 'atendente') window.location.href = 'atendente.html';
+
+    // --- Preenche nome e iniciais ---
+    const iniciais = usuario.nome
+        ? usuario.nome.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()
+        : '?';
+
+    document.getElementById('nomeUsuario').textContent    = usuario.nome;
+    document.getElementById('nomeSidebar').textContent   = usuario.nome;
+    document.getElementById('avatarSidebar').textContent = iniciais;
+    document.getElementById('avatarDados').textContent   = iniciais;
+    document.getElementById('dadosNome').textContent     = usuario.nome;
+    document.getElementById('dadosEmail').textContent    = usuario.email;
+
+    // --- Sair ---
+    function sair() {
+        localStorage.removeItem('usuario');
+        localStorage.removeItem('token');
+        window.location.href = 'login.html';
+    }
+
+    // --- Helpers ---
+    function mostrarMensagem(tipo, texto) {
+        const div = document.createElement('div');
+        div.className = `alert alert-${tipo} alert-dismissible fade show`;
+        div.role = 'alert';
+        div.textContent = texto;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-close';
+        btn.dataset.bsDismiss = 'alert';
+        div.appendChild(btn);
+        const container = document.getElementById('mensagem');
+        container.innerHTML = '';
+        container.appendChild(div);
+    }
+
+    function esc(texto) {
+        const d = document.createElement('span');
+        d.textContent = texto ?? '';
+        return d.innerHTML;
+    }
+
+    // --- Navegação entre seções ---
+    const secoes   = ['Inicio','Meusdados','Diagnostico','Historico','Graficos','Ajuda'];
+    const titulos  = {
+        Inicio:      'Início',
+        Meusdados:   'Meus Dados',
+        Diagnostico: 'Diagnóstico',
+        Historico:   'Histórico',
+        Graficos:    'Gráficos',
+        Ajuda:       'Ajuda',
+    };
+
+    function mostrarSecao(nome, link) {
+        const id = nome.charAt(0).toUpperCase() + nome.slice(1);
+
+        secoes.forEach(s => {
+            const el = document.getElementById('secao' + s);
+            if (el) el.style.display = 'none';
+        });
+
+        const alvo = document.getElementById('secao' + id);
+        if (alvo) alvo.style.display = 'block';
+
+        document.getElementById('topbarTitle').textContent = titulos[id] || '';
+        document.getElementById('mensagem').innerHTML = '';
+
+        document.querySelectorAll('.sidebar-nav li').forEach(li => li.classList.remove('active'));
+        if (link) link.closest('li').classList.add('active');
+
+        if (nome === 'meusdados')  carregarEquipamentos();
+        if (nome === 'historico')  carregarHistorico();
+
+        return false;
+    }
+
+    // --- Equipamentos ---
+    async function carregarEquipamentos() {
+        try {
+            const equipamentos = await meusEquipamentos(usuario.email);
+            document.getElementById('totalEquipamentos').textContent = equipamentos.length;
+
+            if (equipamentos.length === 0) return;
+
+            document.getElementById('listaEquipamentos').innerHTML = equipamentos.map(e => `
+                <div class="diag-item">
+                    <i class="bi bi-router" style="font-size:20px;color:var(--card-equip)"></i>
+                    <div class="diag-info">
+                        <div class="diag-title">${esc(e.nome)}</div>
+                        <div class="diag-desc">${esc(e.marca)} · ${esc(e.modelo)} · Nº ${esc(e.numeroSerie)}</div>
+                    </div>
+                    <div class="diag-meta">
+                        <span class="diag-badge badge-blue">${esc(e.tipo)}</span>
+                    </div>
+                </div>
+            `).join('');
+        } catch (err) {
+            mostrarMensagem('danger', err.message ?? 'Erro ao carregar equipamentos.');
+        }
+    }
+
+    // --- Diagnósticos / Histórico ---
+    async function carregarHistorico() {
+        try {
+            const protocolos = await listarProtocolos();
+            document.getElementById('totalDiagnosticos').textContent = protocolos.length;
+
+            if (protocolos.length === 0) return;
+
+            // Problema mais frequente
+            const freq = {};
+            protocolos.forEach(p => {
+                const k = p.tipoProblema || p.problema || 'Desconhecido';
+                freq[k] = (freq[k] || 0) + 1;
+            });
+            const mais = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+            if (mais) {
+                document.getElementById('bannerFrequente').style.display = 'flex';
+                document.getElementById('bannerTitulo').textContent = `Problema mais frequente: ${mais[0]}`;
+                document.getElementById('bannerDesc').textContent   = `${mais[1]} ocorrência(s) registrada(s).`;
+            }
+
+            const renderItem = (p) => {
+                const statusMap = {
+                    fechado:    { dot: 'dot-green', badge: 'badge-green', label: 'Resolvido' },
+                    em_analise: { dot: 'dot-amber', badge: 'badge-amber', label: 'Em análise' },
+                    aberto:     { dot: 'dot-blue',  badge: 'badge-blue',  label: 'Aberto' },
+                };
+                const s    = statusMap[p.status] || { dot: 'dot-blue', badge: 'badge-blue', label: p.status };
+                const data = p.dataInicio ? new Date(p.dataInicio).toLocaleDateString('pt-BR') : '—';
+                return `
+                    <div class="diag-item">
+                        <div class="diag-dot ${s.dot}"></div>
+                        <div class="diag-info">
+                            <div class="diag-title">Protocolo #${esc(p.id)}</div>
+                            <div class="diag-desc">${esc(p.observacao) || 'Sem observação'}</div>
+                        </div>
+                        <div class="diag-meta">
+                            <div class="diag-date">${data}</div>
+                            <span class="diag-badge ${s.badge}">${s.label}</span>
+                        </div>
+                    </div>
+                `;
+            };
+
+            document.getElementById('listaDiagnosticos').innerHTML = protocolos.slice(0, 3).map(renderItem).join('');
+            document.getElementById('listaHistorico').innerHTML    = protocolos.map(renderItem).join('');
+
+        } catch (err) {
+            mostrarMensagem('danger', err.message ?? 'Erro ao carregar diagnósticos.');
+        }
+    }
+
+    // --- Inicializa ---
+    carregarHistorico();
+    carregarEquipamentos();
+
+</script>
+</body>
+</html>

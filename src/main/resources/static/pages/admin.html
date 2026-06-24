@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HelpNet - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <base target="_blank">
+</head>
+<body>
+<div class="layout">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon brand-icon-admin"><i class="bi bi-shield-fill"></i></div>
+            <span>HelpNet</span>
+        </div>
+        <div class="sidebar-section">Menu</div>
+        <ul class="sidebar-nav">
+            <li class="active"><a href="#" onclick="return ir('visaogeral',this)"><i class="bi bi-bar-chart-line"></i> Visão Geral</a></li>
+            <li><a href="#" onclick="return ir('clientes',this)"><i class="bi bi-people"></i> Clientes</a></li>
+            <li><a href="#" onclick="return ir('atendentes',this)"><i class="bi bi-person-badge"></i> Atendentes</a></li>
+            <li><a href="#" onclick="return ir('protocolos',this)"><i class="bi bi-file-text"></i> Protocolos</a></li>
+            <li><a href="#" onclick="return ir('equipamentos',this)"><i class="bi bi-laptop"></i> Equipamentos</a></li>
+            <li><a href="#" onclick="return ir('ordens',this)"><i class="bi bi-clipboard-check"></i> Ordens de Serviço</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-info" onclick="sair()">
+                <div class="avatar avatar-admin" id="avatarSidebar">?</div>
+                <div class="user-details">
+                    <div class="user-name" id="nomeSidebar">...</div>
+                    <div class="user-role">Administrador</div>
+                </div>
+                <i class="bi bi-box-arrow-right" style="color:rgba(255,255,255,.3);font-size:14px"></i>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <div class="main">
+        <div class="topbar">
+            <span class="topbar-title" id="topbarTitle">Visão Geral</span>
+            <div class="topbar-actions">
+                <button class="btn-top"><i class="bi bi-download"></i> Backup</button>
+                <button class="btn-top"><i class="bi bi-upload"></i> Restaurar</button>
+                <button class="btn-top" onclick="location.reload()"><i class="bi bi-arrow-clockwise"></i> Recarregar</button>
+                <button class="btn-top danger" onclick="sair()"><i class="bi bi-box-arrow-right"></i> Sair</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="mensagem"></div>
+
+            <!-- ══ VISÃO GERAL ══ -->
+            <div id="secaoVisaogeral">
+                <div class="admin-welcome">
+                    <div class="admin-welcome-icon"><i class="bi bi-shield-fill"></i></div>
+                    <div>
+                        <div class="admin-welcome-title">Painel Administrativo</div>
+                        <div class="admin-welcome-sub">Bem-vindo, <span id="nomeUsuario">...</span></div>
+                    </div>
+                </div>
+
+                <div class="tab-pills">
+                    <button class="tab-pill" onclick="irTab('clientes',this)"><i class="bi bi-people"></i> Clientes</button>
+                    <button class="tab-pill" onclick="irTab('atendentes',this)"><i class="bi bi-person-badge"></i> Atendentes</button>
+                    <button class="tab-pill" onclick="irTab('protocolos',this)"><i class="bi bi-file-text"></i> Protocolos</button>
+                    <button class="tab-pill" onclick="irTab('equipamentos',this)"><i class="bi bi-laptop"></i> Equipamentos</button>
+                    <button class="tab-pill" onclick="irTab('ordens',this)"><i class="bi bi-clipboard-check"></i> Ordens de Serviço</button>
+                </div>
+
+                <div class="stat-grid">
+                    <a href="#" class="stat-card" onclick="return ir('clientes',null)">
+                        <div class="stat-icon si-blue"><i class="bi bi-people-fill"></i></div>
+                        <div><div class="stat-label">Total de Clientes</div><div class="stat-value" id="totalClientes">—</div></div>
+                    </a>
+                    <a href="#" class="stat-card" onclick="return ir('atendentes',null)">
+                        <div class="stat-icon si-green"><i class="bi bi-person-badge-fill"></i></div>
+                        <div><div class="stat-label">Atendentes</div><div class="stat-value" id="totalAtendentes">—</div></div>
+                    </a>
+                    <a href="#" class="stat-card" onclick="return ir('protocolos',null)">
+                        <div class="stat-icon si-purple"><i class="bi bi-file-earmark-text-fill"></i></div>
+                        <div><div class="stat-label">Diagnósticos</div><div class="stat-value" id="totalProtocolos">—</div></div>
+                    </a>
+                    <a href="#" class="stat-card" onclick="return irProtocolosPendentes()">
+                        <div class="stat-icon si-orange"><i class="bi bi-bar-chart-fill"></i></div>
+                        <div><div class="stat-label">Protocolos Pendentes</div><div class="stat-value" id="totalPendentes">—</div></div>
+                    </a>
+                </div>
+
+                <div class="section-header">
+                    <h2>Últimos protocolos</h2>
+                    <a href="#" class="btn-link-sm" onclick="return ir('protocolos',null)">Ver todos <i class="bi bi-arrow-right"></i></a>
+                </div>
+                <div class="diag-list" id="listaProtocolosInicio">
+                    <div class="empty-state"><i class="bi bi-inbox"></i><p>Nenhum protocolo.</p></div>
+                </div>
+            </div>
+
+            <!-- ══ CLIENTES ══ -->
+            <div id="secaoClientes" style="display:none">
+                <button class="btn-back" onclick="return ir('visaogeral',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
+                <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+                    <div><h1>Clientes</h1><p>Todos os clientes cadastrados no sistema</p></div>
+                    <button class="btn-mp primary" onclick="abrirModalNovoCliente()"><i class="bi bi-person-plus"></i> Novo Cliente</button>
+                </div>
+                <div class="diag-list" id="listaClientes">
+                    <div class="empty-state"><i class="bi bi-people"></i><p>Nenhum cliente.</p></div>
+                </div>
+            </div>
+
+            <!-- ══ ATENDENTES ══ -->
+            <div id="secaoAtendentes" style="display:none">
+                <button class="btn-back" onclick="return ir('visaogeral',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
+                <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+                    <div><h1>Atendentes</h1><p>Gerencie os atendentes do sistema</p></div>
+                    <button class="btn-mp primary" onclick="abrirModalNovoAtendente()"><i class="bi bi-person-plus"></i> Novo Atendente</button>
+                </div>
+                <div class="diag-list" id="listaAtendentes">
+                    <div class="empty-state"><i class="bi bi-person-badge"></i><p>Nenhum atendente cadastrado.</p></div>
+                </div>
+            </div>
+
+            <!-- ══ PROTOCOLOS ══ -->
+            <div id="secaoProtocolos" style="display:none">
+                <button class="btn-back" onclick="return ir('visaogeral',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
+                <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+                    <div><h1>Protocolos</h1><p id="subtituloProtocolos">Todos os protocolos de atendimento</p></div>
+                    <button class="btn-mp primary" onclick="abrirModalNovoProtocolo()"><i class="bi bi-file-plus"></i> Novo Protocolo</button>
+                </div>
+                <div class="diag-list" id="listaProtocolos">
+                    <div class="empty-state"><i class="bi bi-inbox"></i><p>Nenhum protocolo.</p></div>
+                </div>
+            </div>
+
+            <!-- ══ EQUIPAMENTOS ══ -->
+            <div id="secaoEquipamentos" style="display:none">
+                <button class="btn-back" onclick="return ir('visaogeral',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
+                <div class="page-header"><h1>Equipamentos</h1><p>Todos os equipamentos cadastrados</p></div>
+                <div class="diag-list" id="listaEquipamentos">
+                    <div class="empty-state"><i class="bi bi-laptop"></i><p>Nenhum equipamento.</p></div>
+                </div>
+            </div>
+
+            <!-- ══ ORDENS ══ -->
+            <div id="secaoOrdens" style="display:none">
+                <button class="btn-back" onclick="return ir('visaogeral',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
+                <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+                    <div><h1>Ordens de Serviço</h1><p>Gerencie todas as OS do sistema</p></div>
+                    <button class="btn-mp primary" onclick="abrirModalNovaOS(null)"><i class="bi bi-clipboard-plus"></i> Gerar OS</button>
+                </div>
+                <div class="hint-box">
+                    <label>Consultar Vagas na Agenda</label>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <input type="date" id="vagasData" class="form-control" style="max-width:180px;font-size:13.5px;border-radius:var(--radius-md)" onchange="consultarVagasAdmin()">
+                        <select id="vagasPeriodo" class="form-select" style="max-width:140px;font-size:13.5px;border-radius:var(--radius-md)" onchange="consultarVagasAdmin()">
+                            <option value="manha">Manhã</option>
+                            <option value="tarde">Tarde</option>
+                        </select>
+                        <div id="vagasResultado" style="font-size:13px;font-weight:500"></div>
+                    </div>
+                </div>
+                <div class="diag-list" id="listaOrdens">
+                    <div class="empty-state"><i class="bi bi-clipboard-x"></i><p>Nenhuma OS.</p></div>
+                </div>
+            </div>
+
+        </div><!-- /content -->
+    </div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- ═══════════════════════════════════════════════════════
+     MODAIS
+═══════════════════════════════════════════════════════ -->
+
+<!-- DETALHE CLIENTE — igual ao atendente, mas com tabs Equipamentos e Histórico -->
+<div class="hn-modal-backdrop" id="modalCliente">
+    <div class="hn-modal wide">
+        <div class="hn-modal-header">
+            <h3><i class="bi bi-person-circle" style="color:var(--color-accent);margin-right:8px"></i>Detalhes do Cliente</h3>
+            <button class="hn-modal-close" onclick="fm('modalCliente')"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="hn-modal-body">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:1.1rem;padding-bottom:1.1rem;border-bottom:1px solid var(--color-border)">
+                <div class="avatar" id="mcAvatar" style="width:48px;height:48px;font-size:17px;flex-shrink:0">?</div>
+                <div style="flex:1">
+                    <div style="font-size:16px;font-weight:600" id="mcNome">—</div>
+                    <div style="font-size:12px;color:var(--color-muted)" id="mcEmail">—</div>
+                </div>
+                <div style="display:flex;gap:8px">
+                    <span style="font-size:12px;background:var(--color-accent-soft);color:var(--color-accent);padding:3px 10px;border-radius:20px;font-weight:600"><i class="bi bi-tools"></i> <span id="mcQtdEquip">0</span> equip.</span>
+                    <span style="font-size:12px;background:#E6F7F1;color:#0E9E6E;padding:3px 10px;border-radius:20px;font-weight:600"><i class="bi bi-file-text"></i> <span id="mcQtdDiag">0</span> diagnóst.</span>
+                </div>
+            </div>
+            <div class="tab-bar">
+                <button class="tab-btn active" onclick="clienteTab('dados',this)">Dados Pessoais</button>
+                <button class="tab-btn"        onclick="clienteTab('equipamentos',this)">Equipamentos</button>
+                <button class="tab-btn"        onclick="clienteTab('historico',this)">Histórico</button>
+            </div>
+            <div id="ctabDados">
+                <div class="dsection">Dados Pessoais</div>
+                <div class="detail-grid">
+                    <div class="detail-field"><label>CPF</label><span id="mcCpf">—</span></div>
+                    <div class="detail-field"><label>Telefone</label><span id="mcTel">—</span></div>
+                </div>
+                <div class="dsection">Endereço</div>
+                <div class="detail-grid">
+                    <div class="detail-field"><label>CEP</label><span id="mcCep">—</span></div>
+                    <div class="detail-field"><label>Estado</label><span id="mcUf">—</span></div>
+                    <div class="detail-field"><label>Cidade</label><span id="mcCid">—</span></div>
+                    <div class="detail-field"><label>Bairro</label><span id="mcBai">—</span></div>
+                    <div class="detail-field"><label>Rua</label><span id="mcRua">—</span></div>
+                    <div class="detail-field"><label>Número</label><span id="mcNum">—</span></div>
+                </div>
+                <div class="detail-grid full"><div class="detail-field"><label>Complemento</label><span id="mcComp">—</span></div></div>
+            </div>
+            <div id="ctabEquipamentos" style="display:none">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <div style="font-size:13px;font-weight:600">Equipamentos Cadastrados</div>
+                    <button class="btn-mp primary" style="padding:7px 14px;font-size:12px" onclick="abrirModalEquip()"><i class="bi bi-plus-lg"></i> Cadastrar Equipamento</button>
+                </div>
+                <div class="equip-list" id="mcEquipList">
+                    <div class="empty-state"><i class="bi bi-laptop"></i><p>Nenhum equipamento cadastrado.</p></div>
+                </div>
+            </div>
+            <div id="ctabHistorico" style="display:none">
+                <div style="font-size:13px;font-weight:600;margin-bottom:12px">Histórico de Protocolos</div>
+                <div style="overflow-x:auto">
+                    <table class="hist-table">
+                        <thead><tr><th>#</th><th>Problema</th><th>Status</th><th>Data</th></tr></thead>
+                        <tbody id="mcHistBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="hn-modal-footer"><button class="btn-mp sec" onclick="fm('modalCliente')">Fechar</button></div>
+    </div>
+</div>
+
+<!-- NOVO / EDITAR CLIENTE -->
+<div class="hn-modal-backdrop" id="modalNovoCliente">
+    <div class="hn-modal wide">
+        <div class="hn-modal-header">
+            <h3><i class="bi bi-person-plus" style="color:#C0390E;margin-right:8px"></i>Cadastrar Cliente</h3>
+            <button class="hn-modal-close" onclick="fm('modalNovoCliente')"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="hn-modal-body">
+            <div class="modal-success" id="cliSucesso">
+                <i class="bi bi-check-circle-fill"></i>
+                <strong>Cliente cadastrado com sucesso!</strong>
+            </div>
+            <div id="cliForm">
+                <div class="dsection">Dados Pessoais</div>
+                <div class="fld"><label>Nome completo <span class="required-mark">*</span></label><input type="text" id="cliNome" class="form-control" placeholder="Nome do cliente"></div>
+                <div class="fgrid">
+                    <div class="fld"><label>E-mail <span class="required-mark">*</span></label><input type="email" id="cliEmail" class="form-control" placeholder="email@cliente.com"></div>
+                    <div class="fld"><label>Senha <span class="required-mark">*</span></label><input type="password" id="cliSenha" class="form-control" placeholder="Mínimo 6 caracteres"></div>
+                </div>
+                <div class="fgrid">
+                    <div class="fld"><label>Telefone <span class="required-mark">*</span></label><input type="tel" id="cliTelefone" class="form-control" placeholder="(00) 00000-0000" maxlength="15"></div>
+                    <div class="fld"><label>CPF <span class="required-mark">*</span></label><input type="text" id="cliCpf" class="form-control" placeholder="000.000.000-00" maxlength="14"></div>
+                </div>
+                <div class="dsection">Endereço</div>
+                <div class="fgrid">
+                    <div class="fld"><label>CEP</label><input type="text" id="cliCep" class="form-control" placeholder="00000-000"></div>
+                    <div class="fld"><label>Estado</label><input type="text" id="cliEstado" class="form-control" placeholder="UF" maxlength="2"></div>
+                </div>
+                <div class="fgrid">
+                    <div class="fld"><label>Cidade</label><input type="text" id="cliCidade" class="form-control"></div>
+                    <div class="fld"><label>Bairro</label><input type="text" id="cliBairro" class="form-control"></div>
+                </div>
+                <div class="fgrid">
+                    <div class="fld"><label>Rua</label><input type="text" id="cliRua" class="form-control"></div>
+                    <div class="fld"><label>Número</label><input type="text" id="cliNumero" class="form-control"></div>
+                </div>
+                <div class="fld"><label>Complemento</label><input type="text" id="cliComplemento" class="form-control"></div>
+            </div>
+        </div>
+        <div class="hn-modal-footer" id="cliFooter">
+            <button class="btn-mp sec" onclick="fm('modalNovoCliente')">Cancelar</button>
+            <button class="btn-mp primary" id="btnSalvarCliente" onclick="salvarCliente()"><i class="bi bi-check2"></i> Cadastrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- CADASTRAR EQUIPAMENTO -->
+<div class="hn-modal-backdrop" id="modalEquip">
+    <div class="hn-modal">
+        <div class="hn-modal-header">
+            <h3><i class="bi bi-laptop" style="color:var(--color-accent);margin-right:8px"></i>Cadastrar Equipamento</h3>
+            <button class="hn-modal-close" onclick="fm('modalEquip')"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="hn-modal-body">
+            <div class="modal-success" id="equipSucesso">
+                <i class="bi bi-check-circle-fill"></i>
+                <strong>Equipamento cadastrado com sucesso!</strong>
+            </div>
+            <div id="equipForm">
+                <div class="fgrid" style="margin-bottom:12px">
+                    <div class="fld">
+                        <label>Tipo <span class="required-mark">*</span></label>
+                        <select id="eqTipo" class="form-select">
+                            <option value="">Selecione...</option>
+                            <option value="roteador">Roteador</option>
+                            <option value="ONU">ONU</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="fgrid">
+                    <div class="fld"><label>Marca</label><input type="text" id="eqMarca" class="form-control" placeholder="Ex: TP-Link"></div>
+                    <div class="fld"><label>Modelo <span class="required-mark">*</span></label><input type="text" id="eqModelo" class="form-control" placeholder="Ex: Archer C6"></div>
+                </div>
+                <div class="fgrid">
+                    <div class="fld"><label>Número de Série</label><input type="text" id="eqSerial" class="form-control" placeholder="Ex: SN123456"></div>
+                </div>
+            </div>
+        </div>
+        <div class="hn-modal-footer" id="equipFooter">
+            <button class="btn-mp sec" onclick="fm('modalEquip')">Cancelar</button>
+            <button class="btn-mp primary" id="btnSalvarEquip" onclick="salvarEquipamento()"><i class="bi bi-check2"></i> Cadastrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- NOVO / EDITAR ATENDENTE -->
+<div class="hn-modal-backdrop" id="modalNovoAtendente">
+    <div class="hn-modal">
+        <div class="hn-modal-header">
+            <h3><i class="bi bi-person-plus" style="color:#C0390E;margin-right:8px"></i>Cadastrar Atendente</h3>
+            <button class="hn-modal-close" onclick="fm('modalNovoAtendente')"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="hn-modal-body">
+            <div class="modal-success" id="atenSucesso">
+                <i class="bi bi-check-circle-fill"></i>
+                <strong>Atendente cadastrado com sucesso!</strong>
+                <span>Este modal irá fechar automaticamente.</span>
+            </div>
+            <div id="atenForm">
+                <div class="fld"><label>Nome completo <span class="required-mark">*</span></label><input type="text" id="atenNome" class="form-control" placeholder="Nome do atendente"></div>
+                <div class="fgrid">
+                    <div class="fld"><label>E-mail <span class="required-mark">*</span></label><input type="email" id="atenEmail" class="form-control" placeholder="email@helpnet.com"></div>
+                    <div class="fld"><label>Senha <span class="required-mark">*</span></label><input type="password" id="atenSenha" class="form-control" placeholder="Mínimo 6 caracteres"></div>
+                </div>
+                <div class="fgrid">
+                    <div class="fld"><label>Telefone <span class="required-mark">*</span></label><input type="tel" id="atenTelefone" class="form-control" placeholder="(00) 00000-0000" maxlength="15"></div>
+                    <div class="fld"><label>CPF <span class="required-mark">*</span></label><input type="text" id="atenCpf" class="form-control" placeholder="000.000.000-00" maxlength="14"></div>
+                </div>
+            </div>
+        </div>
+        <div class="hn-modal-footer" id="atenFooter">
+            <button class="btn-mp sec" onclick="fm('modalNovoAtendente')">Cancelar</button>
+            <button class="btn-mp primary" id="btnSalvarAtendente" onclick="salvarAtendente()"><i class="bi bi-check2"></i> Cadastrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- DETALHE PROTOCOLO -->
+<div class="hn-modal-backdrop" id="modalProtocolo">
+    <div class="hn-modal">
+        <div class="hn-modal-header">
+            <h3><i class="bi bi-file-text" style="color:#C0390E;margin-right:8px"></i>Detalhes do Protocolo</h3>
+            <button class="hn-modal-close" onclick="fm('modalProtocolo')"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="hn-modal-body">
+            <div class="detail-grid">
+                <div class="detail-field"><label>Protocolo</label><span id="mpId">—</span></div>
+                <div class="detail-field"><label>Status</label><span id="mpStatus">—</span></div>
+                <div class="detail-field"><label>Abertura</label><span id="mpInicio">—</span></div>
+                <div class="detail-field"><label>Encerramento</label><span id="mpEnc">—</span></div>
+            </div>
+            <div class="dsection">Partes Envolvidas</div>
+            <div class="detail-grid">
+                <div class="detail-field"><label>Cliente</label><span id="mpCliente">—</span></div>
+                <div class="detail-field"><label>Equipamento</label><span id="mpEquip">—</span></div>
+            </div>
+            <div class="dsection">Diagnóstico</div>
+            <div class="detail-grid">
+                <div class="detail-field"><label>Problema</label><span id="mpProblema">—</span></div>
+                <div class="detail-field"><label>Solução</label><span id="mpSolucao">—</span></div>
+            </div>
+            <div class="detail-grid full"><div class="detail-field"><label>Observação</label><span id="mpObs">—</span></div></div>
+            <div id="mpFeedbackBox" style="display:none">
+                <div class="dsection">Feedback do Cliente</div>
+                <div class="feedback-card">
+                    <div class="fc-label"><i class="bi bi-star-fill"></i> Avaliação do atendimento</div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div class="fc-nota" id="mpFeedbackNota">—</div>
+                        <div class="stars" id="mpFeedbackStars"></div>
+                    </div>
+                    <div class="fc-txt" id="mpFeedbackTxt"></div>
+                </div>
+            </div>
+            <div id="mpAcoes" style="margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--color-border)">
+                <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--color-muted);margin-bottom:8px">Alterar Status</div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <select class="status-sel" id="mpSelectStatus">
+                        <option value="aberto">Aberto</option>
+                        <option value="em_analise">Em análise</option>
+                        <option value="fechado">Fechado</option>
+                    </select>
+                    <button class="btn-mp primary" onclick="salvarStatusP()"><i class="bi bi-check2"></i> Salvar</button>
+                    <button class="btn-mp green"   onclick="gerarOSdoP()"><i class="bi bi-clipboard-plus"></i> Gerar OS</button>
+                </div>
+            </div>
+        </div>
+        <div class="hn-modal-footer"><button class="btn-mp sec" onclick="fm('modalProtocolo')">Fechar</button></div>
+    </div>
+</div>
+
+<!-- NOVO PROTOCOLO -->
+<div class="hn-modal-backdrop" id="modalNovoProtocolo">
+    <div class="hn-modal">
+        <div class="hn-modal-header">
+            <h3><i class="bi bi-file-plus" style="color:#C0390E;margin-right:8px"></i>Novo Protocolo</h3>
+            <button class="hn-modal-close" onclick="fm('modalNovoProtocolo')"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="hn-modal-body">
+            <div class="modal-success" id="protoSucesso">
+                <i class="bi bi-check-circle-fill"></i>
+                <strong>Protocolo criado com sucesso!</strong>
+            </div>
+            <div id="protoForm">
+                <div class="fld" style="position:relative">
+                    <label>Cliente <span class="required-mark">*</span></label>
+                    <input type="text" id="protoBuscaCliente" class="form-control" placeholder="Digite o nome ou e-mail do cliente..." oninput="filtrarClientes(this.value)">
+                    <div id="protoBuscaResultados" style="display:none;position:absolute;z-index:999;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);max-height:200px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,0.12);width:100%"></div>
+                    <input type="hidden" id="protoCliente">
+                </div>
+                <div id="protoClientePreview" style="display:none;background:var(--color-bg);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:1rem;font-size:13px">
+                    <div class="detail-grid" style="margin:0">
+                        <div class="detail-field"><label>E-mail</label><span id="pcEmail">—</span></div>
+                        <div class="detail-field"><label>Telefone</label><span id="pcTel">—</span></div>
+                    </div>
+                    <div class="detail-field" style="margin-top:8px"><label>Endereço</label><span id="pcEnd">—</span></div>
+                </div>
+                <div class="fld">
+                    <label>Equipamento <span class="required-mark">*</span></label>
+                    <select id="protoEquipamento" class="form-select"><option value="">Selecione um cliente primeiro...</option></select>
+                </div>
+                <div class="fld">
+                    <label>Problema <span class="required-mark">*</span></label>
+                    <select id="protoProblema" class="form-select">
+                        <option value="">Selecione...</option>
+                        <option value="desconexão">Desconexão</option>
+                        <option value="lentidão">Lentidão</option>
+                        <option value="quedas">Quedas</option>
+                        <option value="duvidas">Dúvidas</option>
+                    </select>
+                </div>
+                <div class="fld"><label>Solução (opcional)</label><input type="text" id="protoSolucao" class="form-control" placeholder="Descreva a solução, se já houver"></div>
+                <div class="fld">
+                    <label>Status</label>
+                    <select id="protoStatus" class="form-select">
+                        <option value="aberto">Aberto</option>
+                        <option value="em_analise">Em análise</option>
+                        <option value="fechado">Fechado</option>
+                    </select>
+                </div>
+                <div class="fld"><label>Observação</label><textarea id="protoObs" class="form-control" rows="3"></textarea></div>
+            </div>
+        </div>
+        <div class="hn-modal-footer" id="protoFooter">
+            <button class="btn-mp sec" onclick="fm('modalNovoProtocolo')">Cancelar</button>
+            <button class="btn-mp primary" id="btnSalvarProtocolo" onclick="salvarNovoProtocolo()"><i class="bi bi-check2"></i> Criar</button>
+        </div>
+    </div>
+</div>
+
+<!-- DETALHE OS -->
+<div class="hn-modal-backdrop" id="modalOSDetalhe">
+    <div class="hn-modal">
+        <div class="hn-modal-header">
+            <h3><i class="bi bi-clipboard-check" style="color:#C0390E;margin-right:8px"></i>Detalhes da OS</h3>
+            <button class="hn-modal-close" onclick="fm('modalOSDetalhe')"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="hn-modal-body">
+            <div class="detail-grid">
+                <div class="detail-field"><label>OS</label><span id="mosId">—</span></div>
+                <div class="detail-field"><label>Protocolo</label><span id="mosP">—</span></div>
+                <div class="detail-field"><label>Status</label><span id="mosSt">—</span></div>
+                <div class="detail-field"><label>Período</label><span id="mosPer">—</span></div>
+                <div class="detail-field"><label>Início</label><span id="mosIni">—</span></div>
+                <div class="detail-field"><label>Prevista</label><span id="mosPrev">—</span></div>
+                <div class="detail-field"><label>Encerramento</label><span id="mosEncD">—</span></div>
+            </div>
+            <div class="dsection">Cliente</div>
+            <div class="detail-grid">
+                <div class="detail-field"><label>Nome</label><span id="mosNome">—</span></div>
+                <div class="detail-field"><label>Telefone</label><span id="mosTel">—</span></div>
+            </div>
+            <div class="detail-grid full"><div class="detail-field"><label>Endereço</label><span id="mosEnd">—</span></div></div>
+            <div class="dsection">Serviço</div>
+            <div class="detail-grid full">
+                <div class="detail-field"><label>Equipamento</label><span id="mosEquip">—</span></div>
+                <div class="detail-field" style="margin-top:10px"><label>Problema</label><span id="mosProb">—</span></div>
+                <div class="detail-field" style="margin-top:10px"><label>Testes Realizados</label><span id="mosTestes">—</span></div>
+            </div>
+            <div id="mosEncerrarBox" style="margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--color-border)">
+                <div class="fld">
+                    <label>Solução <span class="required-mark">*</span> <span style="font-size:11px;color:var(--color-muted);font-weight:400">(obrigatória para encerrar)</span></label>
+                    <textarea id="mosSolucaoEncerrar" class="form-control" rows="3" placeholder="Descreva a solução aplicada..."></textarea>
+                </div>
+                <div style="display:flex;gap:8px">
+                    <button class="btn-mp primary" onclick="encerrarOSModal()"><i class="bi bi-check2-circle"></i> Encerrar OS</button>
+                    <button class="btn-mp" style="background:#D93B2B;color:white" onclick="excluirOSModal()"><i class="bi bi-trash"></i> Excluir OS</button>
+                </div>
+            </div>
+        </div>
+        <div class="hn-modal-footer"><button class="btn-mp sec" onclick="fm('modalOSDetalhe')">Fechar</button></div>
+    </div>
+</div>
+
+<!-- NOVA OS -->
+<div class="hn-modal-backdrop" id="modalNovaOS">
+    <div class="hn-modal">
+        <div class="hn-modal-header">
+            <h3><i class="bi bi-clipboard-plus" style="color:#C0390E;margin-right:8px"></i>Gerar Ordem de Serviço</h3>
+            <button class="hn-modal-close" onclick="fm('modalNovaOS')"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="hn-modal-body">
+            <div class="modal-success" id="novaOSSucesso">
+                <i class="bi bi-check-circle-fill"></i>
+                <strong>Ordem de Serviço gerada com sucesso!</strong>
+                <span id="novaOSSucessoDetalhe"></span>
+            </div>
+            <div id="novaOSForm">
+                <div class="hint-box">
+                    <label>Buscar por Protocolo <span class="required-mark">*</span></label>
+                    <div class="row-search">
+                        <input type="number" id="novaOSBusca" class="form-control" placeholder="ID do protocolo" style="font-size:13.5px;border-radius:var(--radius-md)">
+                        <button class="btn-mp primary" onclick="buscarProtocoloOS()"><i class="bi bi-search"></i> Buscar</button>
+                    </div>
+                </div>
+                <div id="previewProtocolo" style="display:none;background:var(--color-bg);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:1rem;font-size:13px">
+                    <div style="font-weight:600;margin-bottom:6px;color:var(--color-accent)"><i class="bi bi-check-circle" style="margin-right:4px"></i>Protocolo encontrado</div>
+                    <div class="detail-grid" style="margin:0">
+                        <div class="detail-field"><label>Cliente</label><span id="pvCliente">—</span></div>
+                        <div class="detail-field"><label>Problema</label><span id="pvProblema">—</span></div>
+                        <div class="detail-field"><label>Equipamento</label><span id="pvEquip">—</span></div>
+                        <div class="detail-field"><label>Solução</label><span id="pvSolucao">—</span></div>
+                    </div>
+                    <div class="detail-field" style="margin-top:8px"><label>Observação</label><span id="pvObs">—</span></div>
+                </div>
+                <div class="dsection">Serviço</div>
+                <div class="fld">
+                    <label>Testes Realizados <span class="required-mark">*</span></label>
+                    <textarea id="novaOSTestes" class="form-control" rows="3" placeholder="Descreva os testes realizados..."></textarea>
+                </div>
+                <div class="dsection">Agendamento</div>
+                <div class="fgrid">
+                    <div class="fld">
+                        <label>Data Prevista da Visita <span class="required-mark">*</span></label>
+                        <input type="date" id="novaOSPrevista" class="form-control" onchange="verificarVagas()">
+                    </div>
+                    <div class="fld">
+                        <label>Período <span class="required-mark">*</span></label>
+                        <select id="novaOSPeriodo" class="form-select" onchange="verificarVagas()">
+                            <option value="">Selecione...</option>
+                            <option value="manha">Manhã</option>
+                            <option value="tarde">Tarde</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="vagasInfo" style="display:none" class="vagas-info ok">
+                    <i class="bi bi-calendar-check"></i>
+                    <span id="vagasTexto">Verificando vagas...</span>
+                </div>
+                <input type="hidden" id="novaOSIdProtocolo">
+            </div>
+        </div>
+        <div class="hn-modal-footer" id="novaOSFooter">
+            <button class="btn-mp sec" onclick="fm('modalNovaOS')">Cancelar</button>
+            <button class="btn-mp primary" id="btnSalvarOS" onclick="salvarNovaOS()"><i class="bi bi-check2"></i> Gerar OS</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/admin.js"></script>
+</body>
+</html>

@@ -10,6 +10,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/atendente.css">
+    <base target="_blank">
+    <base target="_blank">
 </head>
 <body>
 <div class="layout">
@@ -323,24 +325,18 @@
             </div>
             <div id="equipForm">
                 <div class="fgrid" style="margin-bottom:12px">
-                    <div class="fld"><label>Nome / Modelo <span class="required-mark">*</span></label><input type="text" id="eqNome" class="form-control" placeholder="Ex: Roteador TP-Link"></div>
+                    <div class="fld"><label>Modelo <span class="required-mark">*</span></label><input type="text" id="eqModelo" class="form-control" placeholder="Ex: Archer C6"></div>
                     <div class="fld">
                         <label>Tipo <span class="required-mark">*</span></label>
                         <select id="eqTipo" class="form-select">
                             <option value="">Selecione...</option>
                             <option value="roteador">Roteador</option>
                             <option value="ONU">ONU</option>
-                            <option value="modem">Modem</option>
-                            <option value="switch">Switch</option>
-                            <option value="outro">Outro</option>
                         </select>
                     </div>
                 </div>
                 <div class="fgrid">
                     <div class="fld"><label>Marca</label><input type="text" id="eqMarca" class="form-control" placeholder="Ex: TP-Link"></div>
-                    <div class="fld"><label>Modelo</label><input type="text" id="eqModelo" class="form-control" placeholder="Ex: Archer C6"></div>
-                </div>
-                <div class="fgrid">
                     <div class="fld"><label>Número de Série</label><input type="text" id="eqSerial" class="form-control" placeholder="Ex: SN123456"></div>
                 </div>
             </div>

@@ -50,11 +50,12 @@ public class AuthController {
         }
 
         LoginResponseDTO response = new LoginResponseDTO(
+                usuario.getId(),
                 usuario.getNome(),
                 usuario.getEmail(),
                 usuario.getNivelAcesso().name(),
                 temEquipamentos,
-                "logado"  // ← adiciona isso
+                "logado"
         );
 
         return ResponseEntity.ok(response);

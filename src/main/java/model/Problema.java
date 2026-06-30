@@ -21,6 +21,6 @@ public class Problema {
     private String descricao;
 
     public enum TipoProblema {
-        desconexão, lentidão, quedas, duvidas
+        DESCONEXAO, LENTIDAO, QUEDAS, OUTROS, DUVIDA
     }
 }

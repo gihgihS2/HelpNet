@@ -7,10 +7,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/atendente.css">
-    <base target="_blank">
     <base target="_blank">
 </head>
 <body>
@@ -28,8 +26,6 @@
             <li><a href="#" onclick="return ir('protocolos',this)"> <i class="bi bi-file-text"></i>         Protocolos</a></li>
             <li><a href="#" onclick="return ir('ordens',this)">     <i class="bi bi-clipboard-check"></i>   Ordens de Serviço</a></li>
             <li><a href="#" onclick="return ir('clientes',this)">   <i class="bi bi-people"></i>            Clientes</a></li>
-            <li><a href="#" onclick="return ir('historico',this)">  <i class="bi bi-clock-history"></i>     Histórico</a></li>
-            <li><a href="#" onclick="return ir('analises',this)">   <i class="bi bi-bar-chart-line"></i>    Análises</a></li>
         </ul>
         <div class="sidebar-footer">
             <div class="user-info" onclick="sair()">
@@ -48,6 +44,9 @@
         <div class="topbar">
             <span class="topbar-title" id="topbarTitle">Início</span>
             <div class="topbar-actions">
+                <button class="btn-top" onclick="backupDados()"><i class="bi bi-download"></i> Backup</button>
+                <button class="btn-top" onclick="restaurarDados()"><i class="bi bi-upload"></i> Restaurar</button>
+                <button class="btn-top" onclick="abrirModalPerfil()"><i class="bi bi-person-gear"></i> Perfil</button>
                 <button class="btn-top" onclick="location.reload()"><i class="bi bi-arrow-clockwise"></i> Recarregar</button>
                 <button class="btn-top danger" onclick="sair()"><i class="bi bi-box-arrow-right"></i> Sair</button>
             </div>
@@ -80,12 +79,19 @@
             <!-- ══ PROTOCOLOS ══════════════════════════════════════ -->
             <div id="secaoProtocolos" style="display:none">
                 <button class="btn-back" onclick="return ir('inicio',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
-                <div class="page-header"><h1>Protocolos</h1><p>Gerencie todos os protocolos de atendimento</p></div>
+                <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+                    <div><h1>Protocolos</h1><p>Gerencie todos os protocolos de atendimento</p></div>
+                    <button class="btn-mp primary" onclick="abrirModalNovoProtocolo()"><i class="bi bi-file-plus"></i> Novo Protocolo</button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="buscaProtocolo" placeholder="Buscar por nome ou CPF do cliente..." oninput="filtrarProtocolos(this.value)">
+                    <button class="btn-top" onclick="filtrarProtocolos('')"><i class="bi bi-x"></i> Limpar</button>
+                </div>
                 <div class="filter-bar">
-                    <button class="btn-top af" onclick="filtrar('todos',this)">Todos</button>
-                    <button class="btn-top"    onclick="filtrar('aberto',this)"><span class="diag-dot dot-blue" style="display:inline-block;margin-right:4px"></span>Abertos</button>
-                    <button class="btn-top"    onclick="filtrar('em_analise',this)"><span class="diag-dot dot-amber" style="display:inline-block;margin-right:4px"></span>Em análise</button>
-                    <button class="btn-top"    onclick="filtrar('fechado',this)"><span class="diag-dot dot-green" style="display:inline-block;margin-right:4px"></span>Fechados</button>
+                    <button class="btn-top af" onclick="filtrarStatus('todos',this)">Todos</button>
+                    <button class="btn-top"    onclick="filtrarStatus('aberto',this)"><span class="diag-dot dot-blue" style="display:inline-block;margin-right:4px"></span>Abertos</button>
+                    <button class="btn-top"    onclick="filtrarStatus('em_analise',this)"><span class="diag-dot dot-amber" style="display:inline-block;margin-right:4px"></span>Em análise</button>
+                    <button class="btn-top"    onclick="filtrarStatus('fechado',this)"><span class="diag-dot dot-green" style="display:inline-block;margin-right:4px"></span>Fechados</button>
                 </div>
                 <div class="diag-list" id="listaProtocolos">
                     <div class="empty-state"><i class="bi bi-inbox"></i><p>Nenhum protocolo.</p></div>
@@ -100,7 +106,7 @@
                     <button class="btn-mp primary" onclick="abrirModalNovaOS(null)"><i class="bi bi-clipboard-plus"></i> Gerar OS</button>
                 </div>
                 <div class="search-bar">
-                    <input type="text" id="buscaOS" placeholder="Buscar por cliente, problema ou nº OS..." oninput="filtrarOS(this.value)">
+                    <input type="text" id="buscaOS" placeholder="Buscar por cliente, CPF, problema ou nº OS..." oninput="filtrarOS(this.value)">
                     <button class="btn-top" onclick="filtrarOS('')"><i class="bi bi-x"></i> Limpar</button>
                 </div>
                 <div class="diag-list" id="listaOrdens">
@@ -120,79 +126,6 @@
                 </div>
             </div>
 
-            <!-- ══ HISTÓRICO ═══════════════════════════════════════ -->
-            <div id="secaoHistorico" style="display:none">
-                <button class="btn-back" onclick="return ir('inicio',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
-                <div class="page-header"><h1>Histórico de Ocorrências</h1><p>Registro geral e individual de todos os eventos</p></div>
-                <div class="tab-bar" id="histTabBar">
-                    <button class="tab-btn active" onclick="histTab('geral',this)">Histórico Geral</button>
-                    <button class="tab-btn"        onclick="histTab('individual',this)">Por Cliente</button>
-                </div>
-                <div id="histGeral">
-                    <div class="chart-card" style="margin-bottom:18px">
-                        <h3>Ocorrências ao longo do tempo</h3>
-                        <canvas id="chartHistTempo"></canvas>
-                    </div>
-                    <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden">
-                        <table class="hist-table">
-                            <thead><tr><th>#</th><th>Protocolo</th><th>Cliente</th><th>Problema</th><th>Status</th><th>Data</th></tr></thead>
-                            <tbody id="histGeralBody"><tr><td colspan="6"><div class="empty-state"><p>Carregando...</p></div></td></tr></tbody>
-                        </table>
-                    </div>
-                </div>
-                <div id="histIndividual" style="display:none">
-                    <div class="hint-box" style="margin-bottom:1rem">
-                        <label>Selecionar Cliente</label>
-                        <div class="row-search">
-                            <select id="histClienteSel" class="form-select" style="font-size:13.5px;border-radius:var(--radius-md)">
-                                <option value="">Escolha um cliente...</option>
-                            </select>
-                            <button class="btn-mp primary" onclick="carregarHistIndividual()"><i class="bi bi-search"></i> Buscar</button>
-                        </div>
-                    </div>
-                    <div id="histIndividualResult"></div>
-                </div>
-            </div>
-
-            <!-- ══ ANÁLISES ════════════════════════════════════════ -->
-            <div id="secaoAnalises" style="display:none">
-                <button class="btn-back" onclick="return ir('inicio',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
-                <div class="page-header"><h1>Análises</h1><p>Métricas e indicadores do sistema</p></div>
-                <div class="stats-row" style="margin-bottom:22px">
-                    <div class="stat-item">
-                        <div class="stat-icon si-blue"><i class="bi bi-file-text"></i></div>
-                        <div class="stat-body"><div class="sv" id="indTotal">—</div><div class="sl">Total de Protocolos</div></div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-icon si-green"><i class="bi bi-check-circle"></i></div>
-                        <div class="stat-body"><div class="sv" id="indFechados">—</div><div class="sl">Resolvidos</div></div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-icon si-amber"><i class="bi bi-clock"></i></div>
-                        <div class="stat-body"><div class="sv" id="indAbertos">—</div><div class="sl">Em Aberto</div></div>
-                    </div>
-                </div>
-                <div class="charts-grid">
-                    <div class="chart-card"><h3>Status dos Protocolos</h3><canvas id="chartStatus"></canvas></div>
-                    <div class="chart-card"><h3>Protocolos por Mês</h3><canvas id="chartMensal"></canvas></div>
-                </div>
-                <div class="chart-card" style="margin-bottom:22px">
-                    <h3>Problemas Mais Frequentes</h3>
-                    <canvas id="chartProblemas"></canvas>
-                </div>
-                <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:22px">
-                    <div style="padding:14px 16px;border-bottom:1px solid var(--color-border);font-weight:600;font-size:13px">Ranking de Problemas</div>
-                    <table class="freq-table">
-                        <thead><tr><th>#</th><th>Problema</th><th>Ocorrências</th><th>Distribuição</th></tr></thead>
-                        <tbody id="freqBody"><tr><td colspan="4"><div class="empty-state"><p>Carregando...</p></div></td></tr></tbody>
-                    </table>
-                </div>
-                <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);overflow:hidden;padding:14px 16px">
-                    <div style="font-weight:600;font-size:13px;margin-bottom:12px"><i class="bi bi-geo-alt" style="color:var(--color-accent);margin-right:6px"></i>Ocorrências por Localização</div>
-                    <div class="loc-list" id="locList"><div class="empty-state"><p>Carregando...</p></div></div>
-                </div>
-            </div>
-
         </div><!-- /content -->
     </div><!-- /main -->
 </div><!-- /layout -->
@@ -200,6 +133,34 @@
 <!-- ═══════════════════════════════════════════════════════════════
      MODAIS
 ═══════════════════════════════════════════════════════════════ -->
+
+<!-- PERFIL -->
+<div class="hn-modal-backdrop" id="modalPerfil">
+    <div class="hn-modal">
+        <div class="hn-modal-header">
+            <h3><i class="bi bi-person-gear" style="color:var(--color-accent);margin-right:8px"></i>Meu Perfil</h3>
+            <button class="hn-modal-close" onclick="fm('modalPerfil')"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="hn-modal-body">
+            <div class="modal-success" id="perfilSucesso">
+                <i class="bi bi-check-circle-fill"></i>
+                <strong>Dados atualizados com sucesso!</strong>
+            </div>
+            <div id="perfilForm">
+                <div class="fld"><label>Nome</label><input type="text" id="perfilNome" class="form-control" disabled></div>
+                <div class="fld"><label>E-mail</label><input type="email" id="perfilEmail" class="form-control" disabled></div>
+                <div class="fgrid">
+                    <div class="fld"><label>Telefone <span class="required-mark">*</span></label><input type="tel" id="perfilTelefone" class="form-control" placeholder="(00) 00000-0000" maxlength="15"></div>
+                    <div class="fld"><label>Nova Senha <span class="required-mark">*</span></label><input type="password" id="perfilSenha" class="form-control" placeholder="Mínimo 6 caracteres"></div>
+                </div>
+            </div>
+        </div>
+        <div class="hn-modal-footer" id="perfilFooter">
+            <button class="btn-mp sec" onclick="fm('modalPerfil')">Cancelar</button>
+            <button class="btn-mp primary" id="btnSalvarPerfil" onclick="salvarPerfil()"><i class="bi bi-check2"></i> Salvar</button>
+        </div>
+    </div>
+</div>
 
 <!-- MODAL CLIENTE (Detalhes com Equipamentos e Histórico) -->
 <div class="hn-modal-backdrop" id="modalCliente">
@@ -217,7 +178,7 @@
                 </div>
                 <div style="display:flex;gap:8px">
                     <span style="font-size:12px;background:var(--color-accent-soft);color:var(--color-accent);padding:3px 10px;border-radius:20px;font-weight:600"><i class="bi bi-tools"></i> <span id="mcQtdEquip">0</span> equip.</span>
-                    <span style="font-size:12px;background:#E6F7F1;color:#0E9E6E;padding:3px 10px;border-radius:20px;font-weight:600"><i class="bi bi-file-text"></i> <span id="mcQtdDiag">0</span> diagnóst.</span>
+                    <span style="font-size:12px;background:#E6F7F1;color:#0E9E6E;padding:3px 10px;border-radius:20px;font-weight:600"><i class="bi bi-file-text"></i> <span id="mcQtdDiag">0</span> protocolos</span>
                 </div>
             </div>
             <div class="tab-bar">
@@ -252,7 +213,10 @@
                 </div>
             </div>
             <div id="ctabHistorico" style="display:none">
-                <div style="font-size:13px;font-weight:600;margin-bottom:12px">Histórico de Protocolos</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <div style="font-size:13px;font-weight:600">Histórico de Protocolos</div>
+                    <button class="btn-mp primary" style="padding:7px 14px;font-size:12px" onclick="novoProtocoloDoCliente()"><i class="bi bi-file-plus"></i> Novo Protocolo</button>
+                </div>
                 <div style="overflow-x:auto">
                     <table class="hist-table">
                         <thead><tr><th>#</th><th>Problema</th><th>Status</th><th>Data</th></tr></thead>
@@ -395,9 +359,75 @@
                     <button class="btn-mp primary" onclick="salvarStatusP()"><i class="bi bi-check2"></i> Salvar</button>
                     <button class="btn-mp green"   onclick="gerarOSdoP()"><i class="bi bi-clipboard-plus"></i> Gerar OS</button>
                 </div>
+                <div id="mpSolucaoBox" style="display:none;margin-top:12px">
+                    <div class="fld">
+                        <label>Solução <span class="required-mark">*</span> <span style="font-size:11px;color:var(--color-muted);font-weight:400">(obrigatória para fechar)</span></label>
+                        <textarea id="mpSolucaoInput" class="form-control" rows="2" placeholder="Descreva a solução aplicada..."></textarea>
+                    </div>
+                </div>
             </div>
         </div>
         <div class="hn-modal-footer"><button class="btn-mp sec" onclick="fm('modalProtocolo')">Fechar</button></div>
+    </div>
+</div>
+
+<!-- MODAL NOVO PROTOCOLO -->
+<div class="hn-modal-backdrop" id="modalNovoProtocolo">
+    <div class="hn-modal wide">
+        <div class="hn-modal-header">
+            <h3><i class="bi bi-file-plus" style="color:var(--color-accent);margin-right:8px"></i>Novo Protocolo</h3>
+            <button class="hn-modal-close" onclick="fm('modalNovoProtocolo')"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="hn-modal-body">
+            <div class="modal-success" id="protoSucesso">
+                <i class="bi bi-check-circle-fill"></i>
+                <strong>Protocolo criado com sucesso!</strong>
+            </div>
+            <div id="protoForm">
+                <div class="fld" style="position:relative">
+                    <label>Cliente <span class="required-mark">*</span></label>
+                    <input type="text" id="protoBuscaCliente" class="form-control" placeholder="Digite o nome, CPF ou e-mail do cliente..." oninput="filtrarClientesProto(this.value)">
+                    <div id="protoBuscaResultados" style="display:none;position:absolute;z-index:999;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);max-height:200px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,0.12);width:100%"></div>
+                    <input type="hidden" id="protoCliente">
+                </div>
+                <div id="protoClientePreview" style="display:none;background:var(--color-bg);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:1rem;font-size:13px">
+                    <div class="detail-grid" style="margin:0">
+                        <div class="detail-field"><label>E-mail</label><span id="pcEmail">—</span></div>
+                        <div class="detail-field"><label>Telefone</label><span id="pcTel">—</span></div>
+                    </div>
+                    <div class="detail-field" style="margin-top:8px"><label>Endereço</label><span id="pcEnd">—</span></div>
+                </div>
+                <div class="fld">
+                    <label>Equipamento</label>
+                    <select id="protoEquipamento" class="form-select">
+                        <option value="">Selecione um cliente primeiro...</option>
+                    </select>
+                </div>
+                <div class="fld">
+                    <label>Problema <span class="required-mark">*</span></label>
+                    <select id="protoProblema" class="form-select">
+                        <option value="">Selecione o problema...</option>
+                    </select>
+                </div>
+                <div class="fld">
+                    <label>Status</label>
+                    <select id="protoStatus" class="form-select">
+                        <option value="aberto">Aberto</option>
+                        <option value="em_analise">Em análise</option>
+                        <option value="fechado">Fechado</option>
+                    </select>
+                </div>
+                <div class="fld" id="protoSolucaoBox" style="display:none">
+                    <label>Solução <span class="required-mark">*</span> <span style="font-size:11px;color:var(--color-muted);font-weight:400">(obrigatória para fechar)</span></label>
+                    <textarea id="protoSolucao" class="form-control" rows="2" placeholder="Descreva a solução aplicada..."></textarea>
+                </div>
+                <div class="fld"><label>Observação</label><textarea id="protoObs" class="form-control" rows="3"></textarea></div>
+            </div>
+        </div>
+        <div class="hn-modal-footer" id="protoFooter">
+            <button class="btn-mp sec" onclick="fm('modalNovoProtocolo')">Cancelar</button>
+            <button class="btn-mp primary" id="btnSalvarProtocolo" onclick="salvarNovoProtocolo()"><i class="bi bi-check2"></i> Criar</button>
+        </div>
     </div>
 </div>
 
@@ -444,7 +474,7 @@
 
 <!-- MODAL NOVA OS -->
 <div class="hn-modal-backdrop" id="modalNovaOS">
-    <div class="hn-modal">
+    <div class="hn-modal wide">
         <div class="hn-modal-header">
             <h3><i class="bi bi-clipboard-plus" style="color:var(--color-accent);margin-right:8px"></i>Gerar Ordem de Serviço</h3>
             <button class="hn-modal-close" onclick="fm('modalNovaOS')"><i class="bi bi-x"></i></button>
@@ -457,14 +487,22 @@
             </div>
             <div id="novaOSForm">
                 <div class="hint-box">
-                    <label>Buscar por Protocolo <span class="required-mark">*</span></label>
+                    <label>Buscar Cliente <span class="required-mark">*</span></label>
                     <div class="row-search">
-                        <input type="number" id="novaOSBusca" class="form-control" placeholder="ID do protocolo" style="font-size:13.5px;border-radius:var(--radius-md)">
-                        <button class="btn-mp primary" onclick="buscarProtocoloOS()"><i class="bi bi-search"></i> Buscar</button>
+                        <input type="text" id="novaOSBuscaCliente" class="form-control" placeholder="Nome, CPF ou ID do protocolo..." style="font-size:13.5px;border-radius:var(--radius-md)" oninput="filtrarClientesOS(this.value)">
+                    </div>
+                    <div id="novaOSBuscaResultados" style="display:none;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);max-height:200px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,0.12);margin-top:4px"></div>
+                </div>
+                <div id="osProtocolosPendentes" style="display:none;margin-bottom:1rem">
+                    <div class="fld">
+                        <label>Protocolo Pendente <span class="required-mark">*</span></label>
+                        <select id="osSelectProtocolo" class="form-select" onchange="selecionarProtocoloOS()">
+                            <option value="">Selecione um protocolo...</option>
+                        </select>
                     </div>
                 </div>
                 <div id="previewProtocolo" style="display:none;background:var(--color-bg);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:1rem;font-size:13px">
-                    <div style="font-weight:600;margin-bottom:6px;color:var(--color-accent)"><i class="bi bi-check-circle" style="margin-right:4px"></i>Protocolo encontrado</div>
+                    <div style="font-weight:600;margin-bottom:6px;color:var(--color-accent)"><i class="bi bi-check-circle" style="margin-right:4px"></i>Protocolo selecionado</div>
                     <div class="detail-grid" style="margin:0">
                         <div class="detail-field"><label>Cliente</label><span id="pvCliente">—</span></div>
                         <div class="detail-field"><label>Problema</label><span id="pvProblema">—</span></div>
@@ -506,6 +544,9 @@
         </div>
     </div>
 </div>
+
+<!-- BACKUP / RESTAURAR -->
+<input type="file" id="inputRestaurar" style="display:none" accept=".json" onchange="processarRestauracao(this)">
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../js/api.js"></script>

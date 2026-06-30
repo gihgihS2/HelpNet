@@ -19,8 +19,8 @@ public class ProtocoloController {
     private ProtocoloService protocoloService;
 
     @GetMapping
-    public List<Protocolo> listarTodos() {
-        return protocoloService.listarTodos();
+    public List<ProtocoloResponseDTO> listarTodos() {
+        return protocoloService.listarTodosDTO();
     }
 
     @GetMapping("/{id}")
@@ -39,7 +39,7 @@ public class ProtocoloController {
                 salvo.getCliente().getUsuario().getNome(),
                 salvo.getProblema().getTipoProblema().name(),
                 salvo.getSolucao() != null ? salvo.getSolucao().getTipoSolucao() : null,
-                salvo.getEquipamento().getModelo(),
+                salvo.getEquipamento() != null ? salvo.getEquipamento().getModelo() : null,
                 salvo.getStatus().name(),
                 salvo.getDataInicio(),
                 salvo.getObservacao()
@@ -51,10 +51,11 @@ public class ProtocoloController {
     @PutMapping("/{id}/status")
     public ResponseEntity<?> atualizarStatus(
             @PathVariable Integer id,
-            @RequestParam String status) {
+            @RequestParam String status,
+            @RequestParam(required = false) String solucao) {
         try {
             if (status.equals("fechado")) {
-                Protocolo encerrado = protocoloService.encerrar(id);
+                Protocolo encerrado = protocoloService.encerrar(id, solucao);
                 return ResponseEntity.ok(encerrado);
             }
             return protocoloService.buscarPorId(id).map(p -> {
@@ -78,9 +79,12 @@ public class ProtocoloController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Integer id) {
-        return protocoloService.buscarPorId(id).map(p -> {
+        try {
             protocoloService.deletar(id);
-            return ResponseEntity.ok().<Void>build();
-        }).orElse(ResponseEntity.notFound().build());
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
+
 }

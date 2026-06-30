@@ -2,6 +2,8 @@ package com.helpnet.service;
 
 import com.helpnet.model.Cliente;
 import com.helpnet.model.Usuario;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.transaction.annotation.Transactional;
 import com.helpnet.repository.ClienteRepository;
 import com.helpnet.repository.UsuarioRepository;
@@ -20,6 +22,9 @@ public class ClienteService {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @PersistenceContext
+    private EntityManager entityManager;
+
     public List<Cliente> listarTodos() {
         return clienteRepository.findAll();
     }
@@ -34,17 +39,36 @@ public class ClienteService {
 
     @Transactional
     public void deletar(Integer id) {
-        Cliente cliente = clienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+        int count = ((Number) entityManager
+                .createNativeQuery("SELECT COUNT(*) FROM clientes WHERE id_clientes = :id")
+                .setParameter("id", id)
+                .getSingleResult()).intValue();
 
-        Integer idUsuario = cliente.getUsuario().getId();
+        if (count == 0) throw new RuntimeException("Cliente não encontrado.");
 
-        clienteRepository.deleteById(id);
+        Integer idUsuario = ((Number) entityManager
+                .createNativeQuery("SELECT id_usuario FROM clientes WHERE id_clientes = :id")
+                .setParameter("id", id)
+                .getSingleResult()).intValue();
 
-        usuarioRepository.findById(idUsuario).ifPresent(u -> {
-            if (Usuario.NivelAcesso.cliente.equals(u.getNivelAcesso())) {
-                usuarioRepository.delete(u);
-            }
-        });
+        entityManager.createNativeQuery(
+                "DELETE FROM ordem_servico WHERE id_protocolo IN (SELECT id_protocolos FROM protocolos WHERE id_cliente = :id)"
+        ).setParameter("id", id).executeUpdate();
+
+        entityManager.createNativeQuery(
+                "DELETE FROM protocolos WHERE id_cliente = :id"
+        ).setParameter("id", id).executeUpdate();
+
+        entityManager.createNativeQuery(
+                "DELETE FROM equipamentos WHERE id_clientes = :id"
+        ).setParameter("id", id).executeUpdate();
+
+        entityManager.createNativeQuery(
+                "DELETE FROM clientes WHERE id_clientes = :id"
+        ).setParameter("id", id).executeUpdate();
+
+        entityManager.createNativeQuery(
+                "DELETE FROM usuarios WHERE id_usuario = :id"
+        ).setParameter("id", idUsuario).executeUpdate();
     }
 }

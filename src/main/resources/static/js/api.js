@@ -1,54 +1,42 @@
+// ══════════════════════════════════════════════════════════════════
+//  api.js — HelpNet · Camada de comunicação com o backend
+// ══════════════════════════════════════════════════════════════════
 const API_URL = 'http://localhost:8081';
 
 async function handleResponse(response) {
     if (!response.ok) {
-        const erro = await response.json().catch(() => ({
-            message: response.statusText
-        }));
+        const erro = await response.json().catch(() => ({ message: response.statusText }));
         throw new Error(erro.message ?? `Erro ${response.status}`);
     }
-
     const text = await response.text();
-        if (!text) return null;
-
-        return JSON.parse(text);
-    }
+    if (!text) return null;
+    return JSON.parse(text);
+}
 
 async function request(path, options = {}) {
     const response = await fetch(`${API_URL}${path}`, {
-        headers: {
-            'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         ...options,
     });
-
     return handleResponse(response);
 }
 
 // ── Auth ─────────────────────────────────────────────
 
 async function login(email, senha) {
-    const response = await fetch(`${API_URL}/api/auth/login`, {
+    return handleResponse(await fetch(`${API_URL}/api/auth/login`, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, senha }),
-    });
-
-    return handleResponse(response);
+    }));
 }
 
 async function cadastrarCliente(dados) {
-    const response = await fetch(`${API_URL}/api/auth/cadastrar-cliente`, {
+    return handleResponse(await fetch(`${API_URL}/api/auth/cadastrar-cliente`, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados),
-    });
-
-    return handleResponse(response);
+    }));
 }
 
 // ── Protocolos ───────────────────────────────────────
@@ -64,8 +52,10 @@ function criarProtocolo(dados) {
     });
 }
 
-function atualizarStatusProtocolo(id, status) {
-    return request(`/api/protocolos/${id}/status?status=${status}`, {
+function atualizarStatusProtocolo(id, status, solucao) {
+    const params = new URLSearchParams({ status });
+    if (solucao) params.append('solucao', solucao);
+    return request(`/api/protocolos/${id}/status?${params.toString()}`, {
         method: 'PUT',
     });
 }
@@ -94,6 +84,10 @@ function encerrarOS(id, solucao) {
     });
 }
 
+function deletarOS(id) {
+    return request(`/api/ordens/${id}`, { method: 'DELETE' });
+}
+
 // ── Agenda / Vagas ───────────────────────────────────
 
 function consultarVagas(data, periodo) {
@@ -117,6 +111,13 @@ function listarEquipamentos() {
     return request('/api/equipamentos');
 }
 
+function atualizarEquipamento(id, dados) {
+    return request(`/api/equipamentos/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(dados),
+    });
+}
+
 function deletarEquipamento(id) {
     return request(`/api/equipamentos/${id}`, { method: 'DELETE' });
 }
@@ -137,30 +138,6 @@ function listarClientes() {
     return request('/api/clientes');
 }
 
-// ── Atendentes ──
-function cadastrarAtendente(dados) {
-    return request('/api/auth/cadastrar-atendente', {
-        method: 'POST',
-        body: JSON.stringify(dados),
-    });
-}
-
-function deletarAtendente(id) {
-    return request(`/api/auth/atendentes/${id}`, { method: 'DELETE' });
-}
-
-function listarAtendentes() {
-    return request('/api/auth/atendentes');
-}
-
-function atualizarAtendente(id, dados) {
-    return request(`/api/auth/atendentes/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(dados),
-    });
-}
-
-// ── Clientes (admin) ──
 function atualizarCliente(id, dados) {
     return request(`/api/clientes/${id}`, {
         method: 'PUT',
@@ -172,16 +149,38 @@ function deletarCliente(id) {
     return request(`/api/clientes/${id}`, { method: 'DELETE' });
 }
 
-// ── Ordens (admin) ──
-function encerrarOrdemServico(id) {
-    return request(`/api/ordens/${id}/encerrar`, { method: 'PUT' });
-}
-function deletarOS(id) {
-    return request(`/api/ordens/${id}`, { method: 'DELETE' });
+// ── Atendentes ───────────────────────────────────────
+
+function listarAtendentes() {
+    return request('/api/auth/atendentes');
 }
 
-function registrarEquipamentoAdmin(email, dados) {
-    return request(`/api/equipamentos/registrar/${email}`, {
+function cadastrarAtendente(dados) {
+    return request('/api/auth/cadastrar-atendente', {
+        method: 'POST',
+        body: JSON.stringify(dados),
+    });
+}
+
+function atualizarAtendente(id, dados) {
+    return request(`/api/auth/atendentes/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(dados),
+    });
+}
+
+function deletarAtendente(id) {
+    return request(`/api/auth/atendentes/${id}`, { method: 'DELETE' });
+}
+
+// ── Backup / Restore ─────────────────────────────────
+
+function gerarBackup() {
+    return request('/api/backup/exportar');
+}
+
+function restaurarBackup(dados) {
+    return request('/api/backup/importar', {
         method: 'POST',
         body: JSON.stringify(dados),
     });

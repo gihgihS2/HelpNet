@@ -1,10 +1,10 @@
 package com.helpnet.model;
+
 import com.helpnet.model.Cliente;
 import com.helpnet.model.Solucao;
 import com.helpnet.model.Usuario;
 import com.helpnet.model.Problema;
 import com.helpnet.model.Equipamento;
-
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
@@ -28,7 +28,7 @@ public class Protocolo {
     private Problema problema;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_equipamento", nullable = false)
+    @JoinColumn(name = "id_equipamento", nullable = true)
     private Equipamento equipamento;
 
     @ManyToOne(fetch = FetchType.EAGER)

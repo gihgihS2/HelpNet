@@ -82,13 +82,18 @@ public class EquipamentoController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Admin edita
+
     @PutMapping("/{id}")
     public ResponseEntity<Equipamento> atualizar(
             @PathVariable Integer id,
             @RequestBody Equipamento equipamento) {
         return equipamentoRepository.findById(id).map(e -> {
             equipamento.setId(id);
+            if (equipamento.getCliente() == null) {
+                equipamento.setCliente(e.getCliente());
+            }
+            equipamento.setDataAlocacao(e.getDataAlocacao());
+            if (equipamento.getStatus() == null) equipamento.setStatus(e.getStatus());
             return ResponseEntity.ok(equipamentoRepository.save(equipamento));
         }).orElse(ResponseEntity.notFound().build());
     }

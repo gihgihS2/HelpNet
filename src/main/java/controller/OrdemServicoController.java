@@ -34,18 +34,18 @@ public class OrdemServicoController {
 
         return new OrdemServicoResponseDTO(
                 salva.getId(),
-                protocolo.getId(),           // ← idProtocolo para o frontend
+                protocolo.getId(),
                 usuario.getNome(),
                 usuario.getTelefone(),
                 endereco,
-                protocolo.getEquipamento().getModelo(),
+                protocolo.getEquipamento() != null ? protocolo.getEquipamento().getModelo() : null,
                 protocolo.getProblema().getTipoProblema().name(),
                 salva.getTestesFeitos(),
                 salva.getDataPrevista(),
                 salva.getPeriodo() != null ? salva.getPeriodo().name() : null,
                 salva.getStatusOs().name(),
                 salva.getOsInicio(),
-                salva.getOsEncerramento()    // ← encerramento para o frontend
+                salva.getOsEncerramento()
         );
     }
 

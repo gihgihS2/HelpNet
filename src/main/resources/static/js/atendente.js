@@ -601,7 +601,7 @@ async function carregarProtocolos() {
     }
 }
 
-function filtrar(status, btn) {
+function filtrarStatus(status, btn) {
     document.querySelectorAll('.filter-bar .btn-top').forEach(b => b.classList.remove('af'));
     if (btn) btn.classList.add('af');
     renderProtos(status === 'todos' ? protos : protos.filter(p => p.status === status));
@@ -708,10 +708,9 @@ function abrirModalNovoProtocolo(clientePreSelecionado = null) {
 
 
     // limpa preview de equipamentos
-    const equipSel = document.getElementById('protoEquipamento');
-            if (equipSel) {
-                equipSel.innerHTML = '<option value="">Selecione um cliente primeiro...</option>';
-            }
+        const divEq = document.getElementById('protoEquipamentos');
+        if (divEq) divEq.innerHTML = '';
+
     // reseta status e solução
     document.getElementById('protoStatus').value = 'aberto';
     document.getElementById('protoSolucaoBox').style.display = 'none';
@@ -798,21 +797,19 @@ async function selecionarClienteProto(id, nome, email) {
     document.getElementById('pcEnd').textContent = endereco || '—';
     document.getElementById('protoClientePreview').style.display = 'block';
 
-    // Auto-load equipment (apenas exibição, sem seleção)
-    const equipSel = document.getElementById('protoEquipamento');
-        equipSel.innerHTML = '<option value="">Carregando equipamentos...</option>';
+    // Auto-carrega equipamentos do cliente (apenas exibição, sem seleção manual)
+        const divEq = document.getElementById('protoEquipamentos');
+        divEq.innerHTML = '<span style="color:var(--color-muted);font-size:12px">Carregando equipamentos...</span>';
         try {
             const equips = u.email ? await meusEquipamentos(u.email) : [];
             protoClienteSelecionado.equipamentos = equips;
-            equipSel.innerHTML = equips.length
-                ? '<option value="">Selecione um equipamento...</option>' +
-                  equips.map(eq => `<option value="${eq.id}">${esc(eq.modelo || eq.tipo)} (${esc(eq.tipo)})${eq.marca ? ' - ' + esc(eq.marca) : ''}</option>`).join('')
-                : '<option value="">Nenhum equipamento cadastrado</option>';
+            divEq.innerHTML = equips.length
+                ? equips.map(eq => `<div style="font-size:12px;padding:3px 0">${esc(eq.modelo)} · ${esc(eq.tipo)}${eq.marca ? ' · '+eq.marca : ''}</div>`).join('')
+                : '<span style="color:var(--color-muted);font-size:12px">Nenhum equipamento cadastrado.</span>';
         } catch(e) {
-            equipSel.innerHTML = '<option value="">Erro ao carregar equipamentos</option>';
+            divEq.innerHTML = '<span style="color:var(--color-muted);font-size:12px">Não foi possível carregar equipamentos.</span>';
         }
-
-}
+    }
 
 async function salvarNovoProtocolo() {
     const idCliente = document.getElementById('protoCliente').value;
@@ -832,7 +829,7 @@ async function salvarNovoProtocolo() {
 
     const btn = btnLoading('btnSalvarProtocolo', 'Criando...');
     try {
-        const idEquipamento = document.getElementById('protoEquipamento').value;
+        const idEquipamento = protoClienteSelecionado?.equipamentos?.[0]?.id || null;
         const dados = {
             idCliente: parseInt(idCliente),
             idEquipamento: idEquipamento ? parseInt(idEquipamento) : null,
@@ -945,7 +942,7 @@ function abrirOS(o) {
     t('mosNome',  o.nomeCliente);
     t('mosTel',   o.telefoneCliente);
     t('mosEnd',   o.enderecoCompleto);
-    t('mosEquip', o.nomeEquipamento);
+    t('mosEquip', o.modeloEquipamento);
     t('mosProb',  o.tipoProblema);
     t('mosTestes',o.testesFeitoS);
 
@@ -994,6 +991,12 @@ function abrirModalNovaOS(protocolo) {
     if (protocolo) {
         document.getElementById('novaOSIdProtocolo').value = protocolo.id;
         preencherPreviewOS(protocolo);
+        const campo = document.getElementById('novaOSBuscaCliente');
+        campo.value = `Protocolo #${protocolo.id} — ${protocolo.nomeCliente || protocolo.cliente?.usuario?.nome || ''}`;
+        campo.disabled = true;
+        document.getElementById('osProtocolosPendentes').style.display = 'none';
+    } else {
+        document.getElementById('novaOSBuscaCliente').disabled = false;
     }
     am('modalNovaOS');
 }
@@ -1047,25 +1050,35 @@ function selecionarProtocoloDireto(id) {
     preencherPreviewOS(p);
 }
 
-function selecionarClienteOS(id, nome) {
+async function selecionarClienteOS(id, nome) {
     osClienteSelecionado = clientes.find(c => c.id === id);
     document.getElementById('novaOSBuscaCliente').value = nome;
     document.getElementById('novaOSBuscaResultados').style.display = 'none';
 
-    // Show pending protocols for this client
-    const protsPendentes = protos.filter(p =>
-        (p.idCliente || p.cliente?.id) === id &&
-        (p.status === 'aberto' || p.status === 'em_analise')
-    );
-
     const sel = document.getElementById('osSelectProtocolo');
-    if (protsPendentes.length) {
-        sel.innerHTML = '<option value="">Selecione um protocolo...</option>' +
-            protsPendentes.map(p => `<option value="${p.id}">#${p.id} - ${esc(p.tipoProblema || p.problema?.tipoProblema || 'Sem descrição')}</option>`).join('');
-        document.getElementById('osProtocolosPendentes').style.display = 'block';
-    } else {
-        sel.innerHTML = '<option value="">Nenhum protocolo pendente</option>';
-        document.getElementById('osProtocolosPendentes').style.display = 'block';
+    sel.innerHTML = '<option value="">Carregando protocolos...</option>';
+    document.getElementById('osProtocolosPendentes').style.display = 'block';
+
+    try {
+        // Garante que protos está atualizado
+        if (!protos.length) protos = await listarProtocolos();
+
+        const STATUS_PENDENTES = ['aberto', 'em_analise', 'em analise'];
+        const protsPendentes = protos.filter(p => {
+            const clienteId = p.idCliente || p.cliente?.id;
+            return clienteId === id && STATUS_PENDENTES.includes(p.status);
+        });
+
+        if (protsPendentes.length) {
+            sel.innerHTML = '<option value="">Selecione um protocolo...</option>' +
+                protsPendentes.map(p =>
+                    `<option value="${p.id}">#${p.id} - ${esc(p.tipoProblema || p.problema?.tipoProblema || 'Sem descrição')}</option>`
+                ).join('');
+        } else {
+            sel.innerHTML = '<option value="">Nenhum protocolo pendente</option>';
+        }
+    } catch(e) {
+        sel.innerHTML = '<option value="">Erro ao carregar protocolos</option>';
     }
 }
 
@@ -1086,7 +1099,7 @@ function selecionarProtocoloOS() {
 function preencherPreviewOS(p) {
     t('pvCliente',  p.nomeCliente  || p.cliente?.usuario?.nome);
     t('pvProblema', p.tipoProblema || p.problema?.tipoProblema);
-    t('pvEquip',    p.nomeEquipamento || p.equipamento?.nome);
+    t('pvEquip',    p.modeloEquipamento || p.nomeEquipamento || p.equipamento?.modelo || '—');  // <- fix
     t('pvSolucao',  p.tipoSolucao  || p.solucao?.tipoSolucao);
     t('pvObs',      p.observacao);
     document.getElementById('previewProtocolo').style.display = 'block';

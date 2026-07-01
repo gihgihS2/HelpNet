@@ -68,7 +68,7 @@ public class ClienteService {
         ).setParameter("id", id).executeUpdate();
 
         entityManager.createNativeQuery(
-                "DELETE FROM usuarios WHERE id_usuario = :id"
+                "DELETE FROM usuarios WHERE id_usuarios = :id"
         ).setParameter("id", idUsuario).executeUpdate();
     }
 }

@@ -9,6 +9,7 @@ import com.helpnet.service.AgendaService;
 import com.helpnet.repository.OrdemServicoRepository;
 import com.helpnet.repository.ProtocoloRepository;
 import com.helpnet.repository.SolucaoRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -31,8 +32,9 @@ public class OrdemServicoService {
     @Autowired
     private AgendaService agendaService;
 
+    @Transactional
     public List<OrdemServico> listarTodos() {
-        return ordemServicoRepository.findAll();
+        return ordemServicoRepository.findAllComDetalhes();
     }
 
     public Optional<OrdemServico> buscarPorId(Integer id) {
@@ -99,7 +101,21 @@ public class OrdemServicoService {
         return salva;
     }
 
+    @Transactional
     public void deletar(Integer id) {
+        OrdemServico os = ordemServicoRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("OS não encontrada."));
+
+        // Libera vaga se a OS ainda estava em andamento
+        if (os.getStatusOs() != OrdemServico.StatusOs.encerrada
+                && os.getDataPrevista() != null
+                && os.getPeriodo() != null) {
+            agendaService.liberarVaga(
+                    os.getDataPrevista(),
+                    Agenda.Periodo.valueOf(os.getPeriodo().name())
+            );
+        }
+
         ordemServicoRepository.deleteById(id);
     }
 }

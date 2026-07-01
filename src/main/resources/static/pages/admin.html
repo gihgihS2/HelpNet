@@ -50,7 +50,6 @@
             <div class="topbar-actions">
                 <button class="btn-top" onclick="fazerBackup()"><i class="bi bi-download"></i> Backup</button>
                 <button class="btn-top" onclick="abrirRestaurar()"><i class="bi bi-upload"></i> Restaurar</button>
-                <button class="btn-top" onclick="reiniciarSistema()"><i class="bi bi-arrow-counterclockwise"></i> Reiniciar</button>
                 <button class="btn-top" onclick="location.reload()"><i class="bi bi-arrow-clockwise"></i> Recarregar</button>
                 <button class="btn-top danger" onclick="sair()"><i class="bi bi-box-arrow-right"></i> Sair</button>
             </div>
@@ -82,9 +81,9 @@
                         <div class="stat-icon si-purple"><i class="bi bi-file-earmark-text-fill"></i></div>
                         <div><div class="stat-label">Protocolos</div><div class="stat-value" id="totalProtocolos">—</div></div>
                     </a>
-                    <a href="#" class="stat-card" onclick="return ir('protocolos',null); setTimeout(()=>filtrar('aberto',null),300)">
-                        <div class="stat-icon si-orange"><i class="bi bi-bar-chart-fill"></i></div>
-                        <div><div class="stat-label">Protocolos Abertos</div><div class="stat-value" id="totalAbertos">—</div></div>
+                    <a href="#" class="stat-card" onclick="return ir('ordens',null)">
+                        <div class="stat-icon si-orange"><i class="bi bi-clipboard-check"></i></div>
+                        <div><div class="stat-label">Ordens de Serviço</div><div class="stat-value" id="totalOS">—</div></div>
                     </a>
                 </div>
 
@@ -99,6 +98,7 @@
 
             <!-- ══ CLIENTES ══ -->
             <div id="secaoClientes" style="display:none">
+                <button class="btn-back" onclick="return ir('inicio',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
                 <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
                     <div><h1>Clientes</h1><p>Todos os clientes cadastrados no sistema</p></div>
                     <button class="btn-mp primary" onclick="abrirModalNovoCliente()"><i class="bi bi-person-plus"></i> Novo Cliente</button>
@@ -110,6 +110,7 @@
 
             <!-- ══ ATENDENTES ══ -->
             <div id="secaoAtendentes" style="display:none">
+                <button class="btn-back" onclick="return ir('inicio',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
                 <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
                     <div><h1>Atendentes</h1><p>Gerencie os atendentes do sistema</p></div>
                     <button class="btn-mp primary" onclick="abrirModalNovoAtendente()"><i class="bi bi-person-plus"></i> Novo Atendente</button>
@@ -121,6 +122,7 @@
 
             <!-- ══ PROTOCOLOS ══ -->
             <div id="secaoProtocolos" style="display:none">
+                <button class="btn-back" onclick="return ir('inicio',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
                 <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
                     <div><h1>Protocolos</h1><p>Todos os protocolos de atendimento</p></div>
                     <button class="btn-mp primary" onclick="abrirModalNovoProtocolo()"><i class="bi bi-file-plus"></i> Novo Protocolo</button>
@@ -142,6 +144,7 @@
 
             <!-- ══ EQUIPAMENTOS ══ -->
             <div id="secaoEquipamentos" style="display:none">
+                <button class="btn-back" onclick="return ir('inicio',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
                 <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
                     <div><h1>Equipamentos</h1><p>Todos os equipamentos cadastrados</p></div>
                     <button class="btn-mp primary" onclick="abrirModalNovoEquipamentoAdmin()"><i class="bi bi-plus-lg"></i> Novo Equipamento</button>
@@ -169,6 +172,7 @@
 
             <!-- ══ HISTÓRICO ══ -->
             <div id="secaoHistorico" style="display:none">
+                <button class="btn-back" onclick="return ir('inicio',null)"><i class="bi bi-arrow-left"></i> Voltar</button>
                 <div class="page-header">
                     <h1>Histórico</h1>
                     <p>Visualize o histórico de protocolos</p>
@@ -430,8 +434,9 @@
                     <div class="fld"><label>E-mail <span class="required-mark">*</span></label><input type="email" id="atenEmail" class="form-control" placeholder="email@helpnet.com"></div>
                     <div class="fld"><label>Senha <span class="required-mark">*</span></label><input type="password" id="atenSenha" class="form-control" placeholder="Mínimo 6 caracteres"></div>
                 </div>
-                <div class="fgrid">
+                <div class="fgrid" id="atenCpfRow">
                     <div class="fld"><label>Telefone <span class="required-mark">*</span></label><input type="tel" id="atenTelefone" class="form-control" placeholder="(00) 00000-0000" maxlength="15"></div>
+                    <div class="fld"><label>CPF <span class="required-mark">*</span></label><input type="text" id="atenCpf" class="form-control" placeholder="000.000.000-00" maxlength="14"></div>
                 </div>
             </div>
         </div>

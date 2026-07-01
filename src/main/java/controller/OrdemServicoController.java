@@ -71,12 +71,12 @@ public class OrdemServicoController {
     }
 
     @PutMapping("/{id}/encerrar")
-    public ResponseEntity<OrdemServicoResponseDTO> encerrar(@PathVariable Integer id) {
-        return ordemServicoService.buscarPorId(id).map(os -> {
-            os.setOsEncerramento(LocalDateTime.now());
-            os.setStatusOs(OrdemServico.StatusOs.encerrada);
-            return ResponseEntity.ok(toDTO(ordemServicoService.salvar(os)));
-        }).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<OrdemServicoResponseDTO> encerrar(
+            @PathVariable Integer id,
+            @RequestBody(required = false) java.util.Map<String, String> body) {
+        String solucao = body != null ? body.get("solucao") : null;
+        OrdemServico os = ordemServicoService.encerrar(id, solucao);
+        return ResponseEntity.ok(toDTO(os));
     }
 
     @PutMapping("/{id}")

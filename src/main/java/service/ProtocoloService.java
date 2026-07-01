@@ -133,6 +133,7 @@ public class ProtocoloService {
     private ProtocoloResponseDTO toResponseDTO(Protocolo p) {
         return new ProtocoloResponseDTO(
                 p.getId(),
+                p.getCliente().getId(),
                 p.getCliente().getUsuario().getNome(),
                 p.getProblema().getTipoProblema().name(),
                 p.getSolucao() != null ? p.getSolucao().getTipoSolucao() : null,

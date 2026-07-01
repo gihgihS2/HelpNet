@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class ProtocoloResponseDTO {
     private Integer id;
+    private Integer idCliente;
     private String nomeCliente;
     private String tipoProblema;
     private String tipoSolucao;

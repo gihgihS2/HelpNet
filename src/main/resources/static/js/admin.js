@@ -49,17 +49,6 @@ document.getElementById('inputRestaurar').addEventListener('change', async funct
     this.value = '';
 });
 
-async function reiniciarSistema() {
-    if (!confirm('Tem certeza que deseja reiniciar o sistema? Todos os dados serão apagados.')) return;
-    try {
-        await request('/api/sistema/reiniciar', { method: 'POST' });
-        msg('success', 'Sistema reiniciado. Recarregando...');
-        setTimeout(() => location.reload(), 2000);
-    } catch(e) {
-        msg('danger', e.message || 'Erro ao reiniciar.');
-    }
-}
-
 // ── BroadcastChannel ─────────────────────────────────
 const syncChannel = new BroadcastChannel('helpnet-sync');
 
@@ -440,18 +429,18 @@ async function salvarCliente() {
     } finally { btnReset(btn, estaEditando ? 'Salvar' : 'Cadastrar'); }
 }
 
-// M&aacute;scaras cliente
+// Máscaras cliente
 document.getElementById('cliTelefone').addEventListener('input', function () {
-    this.value = this.value.replace(/\\\\D/g,'').replace(/^(\\\\d{2})(\\\\d)/,'($1) $2').replace(/(\\\\d{5})(\\\\d{1,4})$/,'$1-$2');
+    this.value = this.value.replace(/\D/g,'').replace(/^(\d{2})(\d)/,'($1) $2').replace(/(\d{5})(\d{1,4})$/,'$1-$2');
 });
 document.getElementById('cliCpf').addEventListener('input', function () {
-    this.value = this.value.replace(/\\\\D/g,'').replace(/(\\\\d{3})(\\\\d)/,'$1.$2').replace(/(\\\\d{3})(\\\\d)/,'$1.$2').replace(/(\\\\d{3})(\\\\d{1,2})$/,'$1-$2');
+    this.value = this.value.replace(/\D/g,'').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
 });
 document.getElementById('cliCep').addEventListener('input', function () {
-    this.value = this.value.replace(/\\\\D/g,'').replace(/(\\\\d{5})(\\\\d)/,'$1-$2');
+    this.value = this.value.replace(/\D/g,'').replace(/(\d{5})(\d)/,'$1-$2');
 });
 document.getElementById('cliCep').addEventListener('blur', async function () {
-    const cep = this.value.replace(/\\\\D/g,'');
+    const cep = this.value.replace(/\D/g,'');
     if (cep.length !== 8) return;
     try {
         const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
@@ -462,6 +451,14 @@ document.getElementById('cliCep').addEventListener('blur', async function () {
         document.getElementById('cliBairro').value = d.bairro || '';
         document.getElementById('cliRua').value    = d.logradouro || '';
     } catch { msg('danger','Erro ao consultar CEP.'); }
+});
+
+// Máscaras atendente
+document.getElementById('atenTelefone').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g,'').replace(/^(\d{2})(\d)/,'($1) $2').replace(/(\d{5})(\d{1,4})$/,'$1-$2');
+});
+document.getElementById('atenCpf').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g,'').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
 });
 
 // ── Equipamento (modal compartilhado cliente) ──
@@ -533,6 +530,7 @@ async function salvarEquipamento() {
             syncChannel.postMessage({ tipo: 'equipamento-cadastrado', dados: { email } });
         }
 
+        if (clienteAtual) await recarregarEquipamentosCliente();
         if (document.getElementById('secaoEquipamentos')?.style.display !== 'none') carregarEquipamentos();
 
         document.getElementById('equipForm').style.display    = 'none';
@@ -764,7 +762,6 @@ async function carregarProtocolos() {
     try {
         protos = await listarProtocolos();
         document.getElementById('totalProtocolos').textContent = protos.length;
-        document.getElementById('totalAbertos').textContent    = protos.filter(p => p.status === 'aberto').length;
         renderProtos(protos);
         const ini = document.getElementById('listaProtocolosInicio');
         if (ini) {
@@ -888,28 +885,29 @@ async function salvarStatusP() {
 }
 
 function gerarOSdoP() {
+    const proto = protoAtual;
     fm('modalProtocolo');
-    abrirModalNovaOS(protoAtual);
+    abrirModalNovaOS(proto);
 }
 
 let novoProtoCliente = null;
 
-async function abrirModalNovoProtocolo(clientePre) {
+async function abrirModalNovoProtocolo(clientePre = null) {
     novoProtoCliente = null;
 
-    // Limpar todos os campos
+    document.getElementById('npSucesso').style.display = 'none';
+    document.getElementById('npForm').style.display = 'block';
+    document.getElementById('npFooter').style.display = 'flex';
     document.getElementById('npBuscaCliente').value = '';
     document.getElementById('npClienteId').value = '';
-    document.getElementById('npClientePreview').style.display = 'none';
-    document.getElementById('npEquipamentos').innerHTML = '';
-    document.getElementById('npObs').value = '';
-    document.getElementById('npBuscaResultados').innerHTML = '';
     document.getElementById('npBuscaResultados').style.display = 'none';
+    document.getElementById('npClientePreview').style.display = 'none';
     document.getElementById('npStatus').value = 'aberto';
-    document.getElementById('npSolucao').value = '';
     document.getElementById('npSolucaoBox').style.display = 'none';
+    document.getElementById('npSolucao').value = '';
+    document.getElementById('npObs').value = '';
+    document.getElementById('npEquipamentos').innerHTML = '';
 
-    // Popular select de problemas
     const selProb = document.getElementById('npProblema');
     selProb.innerHTML = '<option value="">Carregando problemas...</option>';
     try {
@@ -919,10 +917,6 @@ async function abrirModalNovoProtocolo(clientePre) {
     } catch(e) {
         selProb.innerHTML = '<option value="">Erro ao carregar problemas</option>';
     }
-
-    document.getElementById('npSucesso').style.display = 'none';
-    document.getElementById('npForm').style.display = 'block';
-    document.getElementById('npFooter').style.display = 'flex';
 
     if (!clientes.length) {
         try { clientes = await listarClientes(); } catch(e) {}
@@ -936,68 +930,6 @@ async function abrirModalNovoProtocolo(clientePre) {
     am('modalNovoProtocolo');
 }
 
-// ══════════════════════════════════════════════════════════════════
-//  EVENT LISTENER CRITICO: input de busca de cliente no novo protocolo
-//  Filtra clientes em tempo real conforme o usuario digita
-// ══════════════════════════════════════════════════════════════════
-document.getElementById('npBuscaCliente').addEventListener('input', function () {
-    const texto = this.value;
-    const div = document.getElementById('npBuscaResultados');
-    const q = texto.toLowerCase().trim();
-
-    // Limpa selecao anterior se o campo foi esvaziado
-    if (!q) {
-        novoProtoCliente = null;
-        document.getElementById('npClienteId').value = '';
-        document.getElementById('npClientePreview').style.display = 'none';
-        document.getElementById('npEquipamentos').innerHTML = '';
-        document.getElementById('npEquip').innerHTML = '<option value="">&mdash; selecione um cliente primeiro &mdash;</option>';
-        div.innerHTML = '';
-        div.style.display = 'none';
-        return;
-    }
-
-    // Garante que temos clientes carregados
-    if (!clientes.length) {
-        div.innerHTML = '<div style="padding:10px 14px;font-size:12px;color:var(--color-muted)">Carregando clientes...</div>';
-        div.style.display = 'block';
-        return;
-    }
-
-    // Filtra clientes por nome, email ou CPF
-    const filtrados = clientes.filter(c => {
-        const nome = (c.usuario?.nome || '').toLowerCase();
-        const email = (c.usuario?.email || '').toLowerCase();
-        const cpf = (c.usuario?.cpf || '').replace(/\\D/g, '');
-        const qClean = q.replace(/\\D/g, '');
-
-        return nome.includes(q) ||
-               email.includes(q) ||
-               (qClean && cpf.includes(qClean));
-    }).slice(0, 8); // maximo 8 resultados
-
-    if (!filtrados.length) {
-        div.innerHTML = '<div style="padding:10px 14px;font-size:12px;color:var(--color-muted)">Nenhum cliente encontrado.</div>';
-        div.style.display = 'block';
-        return;
-    }
-
-    div.innerHTML = filtrados.map(c => `
-        <div class="autocomplete-item" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--color-border);font-size:13px;transition:background .15s"
-             onmouseover="this.style.background='var(--color-bg)'"
-             onmouseout="this.style.background=''"
-             onclick="selecionarClienteNovoProto(${c.id}, '${esc(c.usuario?.nome || '')}', '${esc(c.usuario?.email || '')}')">
-            <strong>${esc(c.usuario?.nome || 'Sem nome')}</strong><br>
-            <span style="font-size:11px;color:var(--color-muted)">
-                ${esc(c.usuario?.email || '')} &middot; CPF: ${esc(c.usuario?.cpf || '')}
-            </span>
-        </div>
-    `).join('');
-
-    div.style.display = 'block';
-});
-
-// ── Selecionar cliente: mostra apenas informacoes do cliente ──
 async function selecionarClienteNovoProto(id, nome, email) {
     novoProtoCliente = clientes.find(c => c.id === id);
     if (!novoProtoCliente) return;
@@ -1010,56 +942,67 @@ async function selecionarClienteNovoProto(id, nome, email) {
     const u = c?.usuario || {};
     const endereco = [c?.rua, c?.numero, c?.bairro, c?.cidade, c?.estado].filter(Boolean).join(', ');
 
-    // Preview do cliente: e-mail, telefone, endereco
-    document.getElementById('npPvEmail').textContent = u.email || '&mdash;';
-    document.getElementById('npPvTel').textContent = u.telefone || '&mdash;';
-    document.getElementById('npPvEnd').textContent = endereco || '&mdash;';
+    document.getElementById('npPvEmail').textContent = u.email || '—';
+    document.getElementById('npPvTel').textContent = u.telefone || '—';
+    document.getElementById('npPvEnd').textContent = endereco || '—';
 
-    // Carregar equipamentos do cliente
     const divEq = document.getElementById('npEquipamentos');
     divEq.innerHTML = '<span style="color:var(--color-muted);font-size:12px">Carregando equipamentos...</span>';
-
     try {
         const equips = u.email ? await meusEquipamentos(u.email) : [];
-        if (!equips.length) {
-            divEq.innerHTML = '<span style="color:var(--color-muted);font-size:12px">Nenhum equipamento cadastrado.</span>';
-        } else {
-            divEq.innerHTML = equips.map(eq =>
-                `<div style="font-size:12px;padding:3px 0">${esc(eq.modelo)} &middot; ${esc(eq.tipo)}${eq.marca ? ' &middot; '+eq.marca : ''}</div>`
-            ).join('');
-        }
+        novoProtoCliente.equipamentos = equips;
+        divEq.innerHTML = equips.length
+            ? equips.map(eq => `<div style="font-size:12px;padding:3px 0">${esc(eq.modelo)} · ${esc(eq.tipo)}${eq.marca ? ' · '+eq.marca : ''}</div>`).join('')
+            : '<span style="color:var(--color-muted);font-size:12px">Nenhum equipamento cadastrado.</span>';
     } catch(e) {
-        divEq.innerHTML = '<span style="color:var(--color-muted);font-size:12px">Nao foi possivel carregar equipamentos.</span>';
+        divEq.innerHTML = '<span style="color:var(--color-muted);font-size:12px">Não foi possível carregar equipamentos.</span>';
     }
 
     document.getElementById('npClientePreview').style.display = 'block';
 }
-
-// ── Fechar autocomplete ao clicar fora ──
-document.addEventListener('click', e => {
-    if (!e.target.closest('#npBuscaCliente') && !e.target.closest('#npBuscaResultados')) {
-        const lista = document.getElementById('npBuscaResultados');
-        if (lista) lista.style.display = 'none';
-    }
-});
-
-// ── Salvar novo protocolo ──
-async function salvarNovoProtocolo() {
-    if (!novoProtoCliente) { msg('danger','Selecione um cliente.'); return; }
-    const idProblema = document.getElementById('npProblema').value;
-    if (!idProblema) { msg('danger','Selecione o problema.'); return; }
-
-    const status  = document.getElementById('npStatus').value;
-    const solucao = document.getElementById('npSolucao').value.trim();
-
-    if (status === 'fechado' && !solucao) {
-        msg('danger','Para encerrar o protocolo, informe a solução.');
+document.getElementById('npBuscaCliente').addEventListener('input', function () {
+    const q = this.value.toLowerCase().trim();
+    const div = document.getElementById('npBuscaResultados');
+    if (!q) {
+        novoProtoCliente = null;
+        document.getElementById('npClienteId').value = '';
+        document.getElementById('npClientePreview').style.display = 'none';
+        document.getElementById('npEquipamentos').innerHTML = '';
+        div.innerHTML = ''; div.style.display = 'none';
         return;
     }
+    const filtrados = clientes.filter(c =>
+        (c.usuario?.nome || '').toLowerCase().includes(q) ||
+        (c.usuario?.email || '').toLowerCase().includes(q) ||
+        (c.usuario?.cpf || '').replace(/\D/g,'').includes(q.replace(/\D/g,''))
+    ).slice(0, 8);
+    if (!filtrados.length) {
+        div.innerHTML = '<div style="padding:10px 14px;font-size:12px;color:var(--color-muted)">Nenhum cliente encontrado.</div>';
+        div.style.display = 'block'; return;
+    }
+    div.innerHTML = filtrados.map(c => `
+        <div style="padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--color-border);font-size:13px"
+             onmouseover="this.style.background='var(--color-bg)'" onmouseout="this.style.background=''"
+             onclick="selecionarClienteNovoProto(${c.id},'${esc(c.usuario?.nome||'')}','${esc(c.usuario?.email||'')}')">
+            <strong>${esc(c.usuario?.nome || 'Sem nome')}</strong><br>
+            <span style="font-size:11px;color:var(--color-muted)">${esc(c.usuario?.email||'')} · CPF: ${esc(c.usuario?.cpf||'')}</span>
+        </div>`
+    ).join('');
+    div.style.display = 'block';
+});
 
-    const btn = btnLoading('btnSalvarProto','Salvando...');
+async function salvarNovoProtocolo() {
+    if (!novoProtoCliente) { msg('danger', 'Selecione um cliente.'); return; }
+    const idProblema = document.getElementById('npProblema').value;
+    if (!idProblema) { msg('danger', 'Selecione o problema.'); return; }
+    const status  = document.getElementById('npStatus').value;
+    const solucao = document.getElementById('npSolucao').value.trim();
+    if (status === 'fechado' && !solucao) { msg('danger', 'Para encerrar o protocolo, informe a solução.'); return; }
+
+    const idEquip = novoProtoCliente?.equipamentos?.[0]?.id || null;
+
+    const btn = btnLoading('btnSalvarProto', 'Salvando...');
     try {
-        const idEquip = novoProtoCliente?.equipamentos?.[0]?.id || null;
         const dados = {
             idCliente:     novoProtoCliente.id,
             idProblema:    parseInt(idProblema),
@@ -1073,19 +1016,19 @@ async function salvarNovoProtocolo() {
         syncChannel.postMessage({ tipo: 'protocolo-criado', dados: { id: resposta?.id } });
 
         document.getElementById('npSucesso').style.display = 'block';
-        document.getElementById('npForm').style.display    = 'none';
-        document.getElementById('npFooter').style.display  = 'none';
+        document.getElementById('npForm').style.display = 'none';
+        document.getElementById('npFooter').style.display = 'none';
         t('npSucessoDetalhe', `Protocolo #${resposta?.id || ''} criado com sucesso!`);
 
         setTimeout(() => {
             fm('modalNovoProtocolo');
-            msg('success',`Protocolo #${resposta?.id||''} criado!`);
+            msg('success', `Protocolo #${resposta?.id || ''} criado!`);
             carregarProtocolos();
         }, 2000);
     } catch(e) {
         msg('danger', e.message || 'Erro ao criar protocolo.');
     } finally {
-        btnReset(btn,'Criar');
+        btnReset(btn, 'Criar');
     }
 }
 // ══════════════════════════════════════════════════════════════════
@@ -1151,6 +1094,7 @@ async function excluirOrdem(id) {
 }
 
 function abrirOS(o) {
+    console.log('equipamento na OS:', o.modeloEquipamento);
     ordemAtual = o;
     t('mosId',    '#' + o.id);
     t('mosP',     '#' + (o.idProtocolo || '&mdash;'));
@@ -1162,7 +1106,7 @@ function abrirOS(o) {
     t('mosNome',  o.nomeCliente);
     t('mosTel',   o.telefoneCliente);
     t('mosEnd',   o.enderecoCompleto);
-    t('mosEquip', o.nomeEquipamento);
+    t('mosEquip', o.modeloEquipamento);
     t('mosProb',  o.tipoProblema);
     t('mosTestes',o.testesFeitoS);
     document.getElementById('mosEncerrarBox').style.display = o.statusOs === 'encerrada' ? 'none' : 'block';
@@ -1205,6 +1149,12 @@ function abrirModalNovaOS(protocolo) {
     if (protocolo) {
         document.getElementById('novaOSIdProtocolo').value = protocolo.id;
         preencherPreviewOS(protocolo);
+        const campo = document.getElementById('novaOSBuscaCliente');
+        campo.value = `Protocolo #${protocolo.id} — ${protocolo.nomeCliente || protocolo.cliente?.usuario?.nome || ''}`;
+        campo.disabled = true;
+        document.getElementById('osProtocolosPendentes').style.display = 'none';
+    } else {
+        document.getElementById('novaOSBuscaCliente').disabled = false;
     }
     am('modalNovaOS');
 }
@@ -1258,25 +1208,35 @@ function selecionarProtocoloDireto(id) {
     preencherPreviewOS(p);
 }
 
-function selecionarClienteOS(id, nome) {
+async function selecionarClienteOS(id, nome) {
     osClienteSelecionado = clientes.find(c => c.id === id);
     document.getElementById('novaOSBuscaCliente').value = nome;
     document.getElementById('novaOSBuscaResultados').style.display = 'none';
 
-    // Mostra protocolos pendentes do cliente
-    const protsPendentes = protos.filter(p =>
-        (p.idCliente || p.cliente?.id) === id &&
-        (p.status === 'aberto' || p.status === 'em_analise')
-    );
-
     const sel = document.getElementById('osSelectProtocolo');
-    if (protsPendentes.length) {
-        sel.innerHTML = '<option value="">Selecione um protocolo...</option>' +
-            protsPendentes.map(p => `<option value="${p.id}">#${p.id} - ${esc(p.tipoProblema || p.problema?.tipoProblema || 'Sem descricao')}</option>`).join('');
-        document.getElementById('osProtocolosPendentes').style.display = 'block';
-    } else {
-        sel.innerHTML = '<option value="">Nenhum protocolo pendente</option>';
-        document.getElementById('osProtocolosPendentes').style.display = 'block';
+    sel.innerHTML = '<option value="">Carregando protocolos...</option>';
+    document.getElementById('osProtocolosPendentes').style.display = 'block';
+
+    try {
+        // Garante que protos está atualizado
+        if (!protos.length) protos = await listarProtocolos();
+
+        const STATUS_PENDENTES = ['aberto', 'em_analise', 'em analise'];
+        const protsPendentes = protos.filter(p => {
+            const clienteId = p.idCliente || p.cliente?.id;
+            return clienteId === id && STATUS_PENDENTES.includes(p.status);
+        });
+
+        if (protsPendentes.length) {
+            sel.innerHTML = '<option value="">Selecione um protocolo...</option>' +
+                protsPendentes.map(p =>
+                    `<option value="${p.id}">#${p.id} - ${esc(p.tipoProblema || p.problema?.tipoProblema || 'Sem descrição')}</option>`
+                ).join('');
+        } else {
+            sel.innerHTML = '<option value="">Nenhum protocolo pendente</option>';
+        }
+    } catch(e) {
+        sel.innerHTML = '<option value="">Erro ao carregar protocolos</option>';
     }
 }
 
@@ -1297,7 +1257,7 @@ function selecionarProtocoloOS() {
 function preencherPreviewOS(p) {
     t('pvCliente',  p.nomeCliente  || p.cliente?.usuario?.nome);
     t('pvProblema', p.tipoProblema || p.problema?.tipoProblema);
-    t('pvEquip',    p.nomeEquipamento || p.equipamento?.nome);
+    t('pvEquip',    p.modeloEquipamento || p.nomeEquipamento || p.equipamento?.modelo || '—');  // <- fix
     t('pvSolucao',  p.tipoSolucao  || p.solucao?.tipoSolucao);
     t('pvObs',      p.observacao);
     document.getElementById('previewProtocolo').style.display = 'block';
@@ -1423,8 +1383,11 @@ function renderAtendente(a) {
 
 function abrirModalNovoAtendente() {
     atendenteEditando = null;
-    ['atenNome','atenEmail','atenSenha','atenTelefone'].forEach(id => { document.getElementById(id).value = ''; });
+    ['atenNome','atenEmail','atenSenha','atenTelefone','atenCpf'].forEach(id => { document.getElementById(id).value = ''; });
     document.getElementById('atenSenha').placeholder = 'Minimo 6 caracteres';
+    const cpfField = document.getElementById('atenCpf');
+    cpfField.disabled = false;
+    cpfField.closest('.fld').style.display = 'block';
     document.getElementById('atenSucesso').style.display = 'none';
     document.getElementById('atenForm').style.display    = 'block';
     document.getElementById('atenFooter').style.display  = 'flex';
@@ -1441,6 +1404,7 @@ function editarAtendente(id) {
     document.getElementById('atenTelefone').value  = a.telefone  || a.usuario?.telefone  || '';
     document.getElementById('atenSenha').value     = '';
     document.getElementById('atenSenha').placeholder = 'Deixe em branco para manter a senha';
+    document.getElementById('atenCpf').closest('.fld').style.display = 'none';  // esconde CPF na edição
     document.getElementById('atenSucesso').style.display = 'none';
     document.getElementById('atenForm').style.display    = 'block';
     document.getElementById('atenFooter').style.display  = 'flex';
@@ -1453,14 +1417,21 @@ async function salvarAtendente() {
     const email    = document.getElementById('atenEmail').value.trim();
     const senha    = document.getElementById('atenSenha').value;
     const telefone = document.getElementById('atenTelefone').value;
+    const cpf      = document.getElementById('atenCpf').value;
+
     if (!nome || !email) { msg('danger','Preencha nome e e-mail.'); return; }
     if (!atendenteEditando && !senha) { msg('danger','Informe uma senha.'); return; }
     if (senha && senha.length < 6)   { msg('danger','Senha com minimo 6 caracteres.'); return; }
+    if (!atendenteEditando && !cpf)  { msg('danger','Informe o CPF.'); return; }
 
     const estaEditando = atendenteEditando;
     const btn = btnLoading('btnSalvarAtendente','Salvando...');
     try {
-        const dados = { nome, email, telefone, ...(senha ? { senha } : {}) };
+        const dados = {
+            nome, email, telefone,
+            ...(senha ? { senha } : {}),
+            ...(estaEditando ? {} : { cpf })
+        };
         estaEditando ? await atualizarAtendente(estaEditando, dados) : await cadastrarAtendente(dados);
         syncChannel.postMessage({ tipo: estaEditando ? 'atendente-atualizado' : 'atendente-cadastrado', dados: {} });
         document.getElementById('atenSucesso').style.display = 'block';

@@ -36,6 +36,7 @@ public class ProtocoloController {
 
         ProtocoloResponseDTO response = new ProtocoloResponseDTO(
                 salvo.getId(),
+                salvo.getCliente().getId(),
                 salvo.getCliente().getUsuario().getNome(),
                 salvo.getProblema().getTipoProblema().name(),
                 salvo.getSolucao() != null ? salvo.getSolucao().getTipoSolucao() : null,

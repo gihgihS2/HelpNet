@@ -1,0 +1,47 @@
+name: CI
+
+# QUANDO a esteira roda:
+on:
+  push:
+    branches: [ main ]          # sempre que alguém der push na main
+  pull_request:
+    branches: [ main ]          # sempre que abrirem um pull request para a main
+
+jobs:
+
+  # JOB 1 — roda os testes unitários
+  testes-unitarios:
+    name: Testes unitários (JUnit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # Mesmo comando que você roda no seu computador.
+      # Se QUALQUER teste falhar, este passo falha e a esteira fica vermelha.
+      - name: Rodar testes
+        run: mvn test
+
+  # JOB 2 — análise estática de segurança (SAST) com Semgrep
+  semgrep:
+    name: Análise estática (Semgrep)
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      # --config p/java e p/default = conjuntos de regras
+      # --severity ERROR            = só considera achados de severidade ERROR
+      #                               (o nível mais alto do Semgrep = "crítico")
+      # --error                     = se achar algo, falha o job (fica vermelho)
+      - name: Rodar Semgrep
+        run: semgrep scan --config p/default --config p/java --severity ERROR --error
